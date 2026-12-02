@@ -51,11 +51,13 @@
       if (kb > 0 && kb < 1) { const k = 1 - easeIO(kb); glow(c, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 4.5, COL.hot); }
     });
     /* weight pills */
-    mono(c, 10.5, 600); c.textAlign = 'center';
+    /* on a phone-sized frame the six input-side pills crowd together, so they shrink a step */
+    const small = h < 260, ph = small ? 14 : 18;
+    mono(c, small ? 9 : 10.5, 600); c.textAlign = 'center';
     edges.filter(e => e.label).forEach(e => {
-      const [x0, y0] = P2(e.a), [x1, y1] = P2(e.b), x = x0 + (x1 - x0) * 0.66, y = y0 + (y1 - y0) * 0.66, wd = c.measureText(e.label).width + 12;
-      c.fillStyle = '#0c2340'; rr(c, x - wd / 2, y - 9, wd, 18, 4); c.fill(); c.strokeStyle = upd ? rgba(COL.ok, 0.8) : 'rgba(176,214,255,.4)'; c.lineWidth = 1; c.stroke();
-      c.fillStyle = upd ? rgba(COL.ok, 1) : '#eef3f7'; c.fillText(e.label, x, y + 3.6);
+      const [x0, y0] = P2(e.a), [x1, y1] = P2(e.b), x = x0 + (x1 - x0) * 0.66, y = y0 + (y1 - y0) * 0.66, wd = c.measureText(e.label).width + (small ? 8 : 12);
+      c.fillStyle = '#0c2340'; rr(c, x - wd / 2, y - ph / 2, wd, ph, 4); c.fill(); c.strokeStyle = upd ? rgba(COL.ok, 0.8) : 'rgba(176,214,255,.4)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = upd ? rgba(COL.ok, 1) : '#eef3f7'; c.fillText(e.label, x, y + (small ? 3.2 : 3.6));
     });
     /* nodes */
     const lit = [true, tt > 1.3, tt > 2.3, tt > 3.0];
@@ -70,16 +72,20 @@
     }));
     /* loss */
     {
+      /* the box never gets smaller than its two lines of fixed-size text, or the value spills out on a phone */
       const [x, y] = P2(lossP); const on = tt > 3.0, hotOn = tt > 3.5 && tt < 6.3;
-      c.fillStyle = '#0c2340'; c.strokeStyle = hotOn ? rgba(COL.hot, 1) : on ? rgba(COL.live, 0.95) : 'rgba(176,214,255,.5)'; c.lineWidth = 2; rr(c, x - r * 1.35, y - r * 1.05, r * 2.7, r * 2.1, 8); c.fill(); c.stroke();
-      ui(c, 12, 700); c.fillStyle = '#9aa9bb'; c.fillText('Loss', x, y - 5);
-      mono(c, 14, 600); c.fillStyle = upd ? rgba(COL.ok, 1) : '#eef3f7'; c.fillText(on ? (upd ? '0.075' : '0.220') : '', x, y + 14);
-      if (upd) { mono(c, 10, 600); c.fillStyle = rgba(COL.ok, 1); c.fillText('−66%', x, y + r * 1.05 + 16); }
+      const bw = Math.max(r * 2.7, 60), bh = Math.max(r * 2.1, 44);
+      c.fillStyle = '#0c2340'; c.strokeStyle = hotOn ? rgba(COL.hot, 1) : on ? rgba(COL.live, 0.95) : 'rgba(176,214,255,.5)'; c.lineWidth = 2; rr(c, x - bw / 2, y - bh / 2, bw, bh, 8); c.fill(); c.stroke();
+      ui(c, 12, 700); c.fillStyle = '#9aa9bb'; c.fillText('Loss', x, y - bh / 2 + 15);
+      mono(c, 14, 600); c.fillStyle = upd ? rgba(COL.ok, 1) : '#eef3f7'; c.fillText(on ? (upd ? '0.075' : '0.220') : '', x, y + bh / 2 - 9);
+      if (upd) { mono(c, 10, 600); c.fillStyle = rgba(COL.ok, 1); c.fillText('−66%', x, y + bh / 2 + 16); }
     }
     /* caption */
-    mono(c, 12, 600); c.textAlign = 'left';
+    /* bottom left on a full frame; on a phone that corner holds x₂ and h₃, so the caption moves to the empty bottom right */
     const cap = tt < 3.1 ? ['FORWARD', COL.live, 'z = Σ w·a + b'] : tt < 6.3 ? ['BACKWARD', COL.hot, '∂L/∂w = δ · a'] : tt < 8 ? ['UPDATE', COL.ok, 'w ← w − η ∂L/∂w'] : ['CHECK', COL.live, 'same inputs, new weights'];
-    c.fillStyle = rgba(cap[1], 1); c.fillText(cap[0], 22, h - 40); c.fillStyle = '#c9d1da'; c.fillText(cap[2], 22, h - 22);
+    const cx = small ? w - 14 : 22, cy = small ? h - 12 : h - 22;
+    mono(c, small ? 10.5 : 12, 600); c.textAlign = small ? 'right' : 'left';
+    c.fillStyle = rgba(cap[1], 1); c.fillText(cap[0], cx, cy - (small ? 15 : 18)); c.fillStyle = '#c9d1da'; c.fillText(cap[2], cx, cy);
   }
 
   /* ------------------------------------------------------------ scene 2: cards being called */

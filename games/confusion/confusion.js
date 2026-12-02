@@ -551,7 +551,7 @@
   $('#btnQuit').addEventListener('click', () => { G.runId++; G.timers.forEach(clearTimeout); G.timers = []; show('setup'); paintSetup(); });
 
   document.addEventListener('keydown', e => {
-    if (app.dataset.screen !== 'table' || document.querySelector('.modal') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (app.dataset.screen !== 'table' || document.querySelector('.modal') || e.ctrlKey || e.metaKey || e.altKey || PAI.keyOwnedByControl(e)) return;
     if (e.key >= '1' && e.key <= '4') { e.preventDefault(); humanPlay(ORDER[+e.key - 1]); }
     else if ((e.key === ' ' || e.key === 'Enter') && G.phase === 'wait-flip' && G.manual && G.pending) { e.preventDefault(); if (!$('.judge__next', T.judge)) flipNext(G.runId); else G.pending(); }
   });

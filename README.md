@@ -8,8 +8,8 @@ Four short browser games that put you inside the machine learning you already us
 |---|---|---|---|---|
 | 01 | **Trace the Net** | The forward pass, loss, backpropagation and a gradient step, by hand | Every neural network learns this way (AlexNet, ResNet, GPT) | 20 min |
 | 02 | **Call It** | Call TP, FP, TN or FN against computer opponents, using your printed deck | How a screening test is judged | 8 min |
-| 03 | **Ask Around** | Classify points by their nearest neighbours: count votes, choose k, rescale features, weight votes, decide what to remember. Seven levels, the last on real patient data | Finding "similar" in recommenders and diagnosis tools | 20 min |
-| 04 | **Branch Out** | Grow a decision tree by cutting a scatter plot, then drop a new case down it. Seven levels, the last on real patient data | Explainable decisions (credit, triage), random forests | 15 min |
+| 03 | **Ask Around** | Classify points by their nearest neighbours: count votes, choose k, rescale features, weight votes, decide what to remember. Seven levels, the last on real patient data | Finding "similar" in recommenders and diagnosis tools | 15 min |
+| 04 | **Branch Out** | Grow a decision tree by cutting a scatter plot, then drop a new case down it. Seven levels, the last on real patient data | Explainable decisions (credit, triage), random forests | 12 min |
 
 Every game opens with a short **briefing** (the idea, the formulas, a small figure), reopenable from the book icon. Ask Around and Branch Out also open every level with its **case**: who is being classified and why. Solving a level shows where that exact trap turns up in the real world, and finishing a game shows a card that says **what you just did**.
 
@@ -32,6 +32,7 @@ The template's two partner logos, **TU Delft** and **Nationaal Kennisinstituut O
 
 ## For instructors
 
+- **Without a mouse.** Trace the Net and Call It are typed answers and buttons. In Ask Around and Branch Out, Tab to the plot. In Branch Out the arrow keys step the dashed cut from one possible threshold to the next, X or Y turns it, and Enter cuts. In Ask Around the arrow keys move the question (Shift for bigger steps). On the levels where you pick points, the arrows jump to the next point in that direction, and Enter calls it or remembers / forgets it. Escape clears. The game shortcuts (U undo, H hint, Enter test) leave a focused button or field alone, so Enter on a button only presses that button.
 - **One deck for the whole room (Call It).** The deck is seeded: the same seed gives the same cards in the same order and the same opponent slips. On the home page, *Running it in class* builds a link; the game's setup screen has *Copy class link* too. Parameters: `cards` (8 to 104, default 17), `bots` (1 to 4, default 3), `level` (easy, medium, hard), `seed`. Example: `games/confusion/index.html?cards=17&bots=3&level=medium&seed=week3`.
 - **Open everything.** Add `?unlock=all` to Trace the Net, Ask Around or Branch Out to unlock every level, for demos from the front. The home page also has an *Open every level* button that does it for that browser.
 - **Where each game fits.** Trace the Net after backpropagation. Call It directly before accuracy, precision and recall. Ask Around with k-nearest neighbours and overfitting. Branch Out with decision trees and overfitting.

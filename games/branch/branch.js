@@ -133,7 +133,7 @@
   function clearPrev() { [...L.prev.children].forEach(c => { if (!c.classList.contains('hoverreg--tree')) c.remove(); }); S.preview = null; }
 
   function inspectEmpty(msg) {
-    D.inspect.innerHTML = `<p class="empty">${msg || 'Move over the plane to preview a cut: the dashed line, and what it does to <b>Gini impurity</b>.'}</p>`;
+    D.inspect.innerHTML = `<p class="empty">${msg || 'Move over the plane to preview a cut: the dashed line, and what it does to <b>Gini impurity</b>. No mouse? Tab to the plot, use the arrow keys, and press Enter to cut.'}</p>`;
   }
 
   /* how good a cut is, in words, next to the best cut available in the same region */
@@ -416,6 +416,30 @@
     if (e.pointerType !== 'touch' && e.button === 0) commit();
   });
   D.btnCut.addEventListener('click', commit);
+
+  /* the keyboard path through the plot (WCAG 2.1.1): the arrows along the cut direction step from one possible cut to the
+     next inside the current region, the other two arrows walk across into neighbouring regions, Enter or Space cuts. */
+  const KSTEP = 0.25;
+  function keyMove(key) {
+    const p = S.pointer ? { x: S.pointer.x, y: S.pointer.y } : { x: 0, y: 0 };
+    const ax = key === 'ArrowLeft' || key === 'ArrowRight' ? 'x' : 'y', dir = key === 'ArrowRight' || key === 'ArrowUp' ? 1 : -1;
+    if (S.pointer && ax === S.axis && S.preview) {
+      const cands = T.candidates(S.preview.ps, ax).slice().sort((a, b) => a - b), t = S.preview.t;
+      const next = dir > 0 ? cands.find(c => c > t + 1e-9) : [...cands].reverse().find(c => c < t - 1e-9);
+      p[ax] = next != null ? next : p[ax] + dir * KSTEP;
+    } else if (S.pointer) p[ax] += dir * KSTEP;
+    p.x = clamp(p.x, -2.99, 2.99); p.y = clamp(p.y, -2.99, 2.99);
+    S.pointer = p; updatePreview();
+  }
+  D.plane.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal, .brief')) return;
+    if (e.key.startsWith('Arrow')) keyMove(e.key);
+    else if (e.key === 'Enter' || e.key === ' ') { if (!S.pointer) keyMove('ArrowRight'); else commit(); }
+    else if (e.key === 'Escape') { S.pointer = null; updatePreview(); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  D.plane.addEventListener('focus', () => { if (!S.pointer && D.plane.matches(':focus-visible')) keyMove('ArrowRight'); });
   D.axX.addEventListener('click', () => setAxis('x'));
   D.axY.addEventListener('click', () => setAxis('y'));
   D.btnHint.addEventListener('click', showHint);
@@ -426,7 +450,7 @@
   PAI.init({ help: () => openBriefing() });
   D.inspect.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.arith')) S.arithOpen = e.target.open; }, true);
   document.addEventListener('keydown', e => {
-    if (document.querySelector('.modal, .brief') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('.modal, .brief') || e.ctrlKey || e.metaKey || e.altKey || PAI.keyOwnedByControl(e)) return;
     const k = e.key.toLowerCase();
     if (k === 'x') setAxis('x'); else if (k === 'y') setAxis('y'); else if (k === 'u') undo(); else if (k === 'h') showHint(); else if (k === 'n') visit();
     else if (k === 'enter' && !D.btnSubmit.hidden) submit();

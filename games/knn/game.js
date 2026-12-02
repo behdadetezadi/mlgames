@@ -194,7 +194,8 @@
 
   const defaultHint = () => {
     const m = S.lv.mode, k = S.params ? S.params.k : '';
-    return m === 'calls' ? 'Click a <b>?</b> on the plot. You will see its 3 nearest examples, how far away each one is, and the vote.' : m === 'keep' ? 'Move the mouse over the plot to see what your memory would answer there. Click a point to remember it or forget it.' : `Move the mouse over the plot. The <b>${k} nearest</b> examples to the pointer will be listed here, nearest first, with their vote. Click to pin the question.`;
+    const keys = m === 'calls' ? ' No mouse? Tab to the plot and use the arrow keys to step between the <b>?</b> points.' : m === 'keep' ? ' No mouse? Tab to the plot, step between points with the arrow keys, and press Enter to remember or forget one.' : ' No mouse? Tab to the plot and move the question with the arrow keys.';
+    return (m === 'calls' ? 'Click a <b>?</b> on the plot. You will see its 3 nearest examples, how far away each one is, and the vote.' : m === 'keep' ? 'Move the mouse over the plot to see what your memory would answer there. Click a point to remember it or forget it.' : `Move the mouse over the plot. The <b>${k} nearest</b> examples to the pointer will be listed here, nearest first, with their vote. Click to pin the question.`) + keys;
   };
   const inspectEmpty = msg => { D.inspect.innerHTML = `<p class="empty">${msg || defaultHint()}</p>`; };
 
@@ -578,6 +579,57 @@
   D.btnAsk.hidden = !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   D.btnAsk.addEventListener('click', () => { const v = S.lv.view; S.sel = -1; setProbe({ x: (v.x0 + v.x1) / 2, y: (v.y0 + v.y1) / 2 }, true); });
 
+  /* the keyboard path through the plot (WCAG 2.1.1). Asking anywhere: the arrows move the pinned question (Shift for
+     bigger steps). Picking points (the by-hand calls, choosing what to remember): the arrows jump to the nearest point in
+     that direction, and Enter calls it or remembers / forgets it. */
+  const kb = { lv: null, i: -1 };
+  const VEC = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function stepTo(list, from, key) {
+    const [vx, vy] = VEC[key]; let best = -1, bs = Infinity;
+    list.forEach((p, i) => {
+      const dx = X(p.x) - X(from.x), dy = Y(p.y) - Y(from.y), along = dx * vx + dy * vy, off = Math.abs(dx * vy - dy * vx);
+      if (along <= 1 || off > 2 * along) return;   // only points within about 60° of the arrow count as "that way"
+      const s = Math.hypot(dx, dy) + off; if (s < bs) { bs = s; best = i; }
+    });
+    return best;
+  }
+  function keyPick(key, big) {
+    const lv = S.lv, v = lv.view, mid = { x: (v.x0 + v.x1) / 2, y: (v.y0 + v.y1) / 2 };
+    if (kb.lv !== lv) { kb.lv = lv; kb.i = -1; }
+    if (lv.mode === 'calls') {
+      let i = S.sel;
+      if (i < 0) { i = S.mystery.findIndex((_, j) => S.solved[j] == null); if (i < 0) i = 0; }
+      else if (key) { const j = stepTo(S.mystery, S.mystery[i], key); if (j >= 0) i = j; }
+      if (!S.mystery[i]) return;
+      S.sel = i; setProbe({ x: S.mystery[i].x, y: S.mystery[i].y }, true); return;
+    }
+    if (lv.mode === 'keep') {
+      let i = kb.i;
+      if (i < 0 || !S.probe) i = nearest(S.train, mid, Infinity);
+      else if (key) { const j = stepTo(S.train, S.train[i], key); if (j >= 0) i = j; }
+      if (!S.train[i]) return;
+      kb.i = i; S.sel = -1; setProbe({ x: S.train[i].x, y: S.train[i].y }, true); return;
+    }
+    const q = S.probe ? { x: S.probe.x, y: S.probe.y } : mid;
+    if (S.probe && key) {
+      const f = big ? 8 : 32, [vx, vy] = VEC[key];
+      q.x = clamp(q.x + vx * (v.x1 - v.x0) / f, v.x0, v.x1); q.y = clamp(q.y - vy * (v.y1 - v.y0) / f, v.y0, v.y1);
+    }
+    S.sel = -1; setProbe(q, true);
+  }
+  D.plane.addEventListener('keydown', e => {
+    if (S.done || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal, .brief')) return;
+    if (VEC[e.key]) keyPick(e.key, e.shiftKey);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (!S.probe) keyPick(null);
+      else if (S.lv.mode === 'keep' && kb.i >= 0) toggleKeep(S.train[kb.i]);
+      else if (S.lv.mode === 'calls') { const b = $('[data-call]', D.inspect); if (b) b.focus(); }
+    } else if (e.key === 'Escape') setProbe(null);
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  D.plane.addEventListener('focus', () => { if (!S.probe && !S.done && D.plane.matches(':focus-visible')) keyPick(null); });
+
   D.inspect.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-call]'); if (b) call(+b.dataset.call); });
   D.inspect.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.arith')) S.arithOpen = e.target.open; }, true);
 
@@ -596,7 +648,7 @@
   PAI.init({ help: () => openBriefing() });
 
   document.addEventListener('keydown', e => {
-    if (document.querySelector('.modal, .brief') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('.modal, .brief') || e.ctrlKey || e.metaKey || e.altKey || PAI.keyOwnedByControl(e)) return;
     const k = e.key.toLowerCase(), lv = S.lv;
     if (k === 'escape') { if (S.pinned) setProbe(null); return; }
     if (k === 'u') undo(); else if (k === 'h') showHint();

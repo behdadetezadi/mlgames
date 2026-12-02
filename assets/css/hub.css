@@ -32,6 +32,8 @@
 .row__main { display: grid; gap: 8px; min-width: 0; }
 .row__t { display: block; font-size: clamp(1.75rem, 3.05vw, 3.2rem); font-weight: 780; font-stretch: 78%; letter-spacing: -0.028em; line-height: 0.98; text-wrap: balance; }
 .row__m { font: 500 var(--t-xs) / 1.4 var(--font-mono); letter-spacing: 0.02em; color: var(--fg-3); }
+.row__m b { font-weight: 650; color: var(--fg-2); transition: color var(--d2); }
+.row:hover .row__m b, .row.is-active .row__m b { color: var(--ac); }
 .row__p { font: 600 var(--t-xs) / 1 var(--font-mono); color: var(--fg-3); white-space: nowrap; letter-spacing: 0.04em; text-align: right; }
 .row__p b { color: var(--ac); font-weight: 600; }
 .row__go { width: 1.4rem; height: 1.4rem; opacity: 0; transform: translateX(-10px); transition: opacity var(--d2), transform var(--d3) var(--ease); color: var(--ac); }
@@ -86,10 +88,14 @@ code { font: 500 0.92em var(--font-mono); padding: 1px 6px; border: 1px solid va
 
 /* ------------------------------------------------------------ responsive */
 
+/* two columns hold down to 860px, so a 1024px classroom projector shows the game list without scrolling */
 @media (max-width: 1100px) {
-  .hero { grid-template-columns: 1fr; gap: var(--s6); padding: var(--s6) var(--s5) var(--s7); min-height: 0; }
-  .viewer { order: -1; }
+  .hero { gap: var(--s6); padding: var(--s6) var(--s5) var(--s7) var(--s5); }
   .notes__grid { grid-template-columns: 1fr; gap: var(--s6); }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .viewer { order: -1; }
 }
 @media (max-width: 640px) {
   .hubbar { padding: 0 var(--s4); }

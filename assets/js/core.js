@@ -82,6 +82,14 @@
   };
   /* instructor mode: every level open. ?unlock=all does it for one page load; the flag does it where a query string cannot reach the page */
   PAI.unlockAll = () => PAI.params.get('unlock') === 'all' || !!PAI.store.get('unlockAll', false);
+  /* game shortcuts must not steal keys from a focused control: Enter or Space on a button is that button's click,
+     and letters typed into a field are text. Returns true when the shortcut handler should leave the key alone. */
+  PAI.keyOwnedByControl = e => {
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return false;
+    if (t.closest('input:not([type=range]), select, textarea, [contenteditable=""], [contenteditable="true"]')) return true;
+    return (e.key === 'Enter' || e.key === ' ') && !!t.closest('button, a[href], summary, input, [role=button]');
+  };
   PAI.progress = {
     all() { return PAI.store.get('progress', {}); },
     get(game) { return this.all()[game] || {}; },
