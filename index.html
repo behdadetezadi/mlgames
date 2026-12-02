@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practical AI: four games for intro machine learning</title>
+<meta name="description" content="Four short browser games for an intro machine learning course: trace a backpropagation by hand, call confusion-matrix outcomes against the computer, ask a point's nearest neighbours, and grow a decision tree.">
+<meta name="theme-color" content="#081c35">
+<meta property="og:title" content="Practical AI: four games for intro machine learning">
+<meta property="og:description" content="Trace a backprop. Call a confusion matrix. Ask the neighbours. Grow a decision tree.">
+<link rel="icon" type="image/svg+xml" href="assets/brand/svg/pai-app-icon.svg">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eaf3ff;background:#081c35">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet hub">
+  <header class="hubbar">
+    <a class="wordmark" href="./" aria-label="Practical AI home"><img src="assets/brand/svg/pai-lockup-on-dark.svg" alt="Practical AI" width="190" height="45"></a>
+    <nav class="hubnav" aria-label="Page">
+      <a href="#instructors">For instructors</a>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" data-fx-host>
+      <div class="hero__copy">
+        <p class="hero__lede">Four short games that put you inside the machine learning you already use. Each one ends with the real system you just played.</p>
+
+        <ol class="index" id="index">
+          <li><a class="row" href="games/backprop/index.html" data-game="backprop" style="--ac: var(--live)">
+            <span class="row__n num">01</span>
+            <span class="row__main"><span class="row__t">Trace a backprop.</span><span class="row__m">every neural network learns this way · 20 min</span></span>
+            <span class="row__p" data-progress="backprop"></span>
+            <svg class="i row__go" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a></li>
+          <li><a class="row" href="games/confusion/index.html" data-game="confusion" style="--ac: var(--ok)">
+            <span class="row__n num">02</span>
+            <span class="row__main"><span class="row__t">Call a confusion matrix.</span><span class="row__m">how a cancer screen is judged · 8 min</span></span>
+            <span class="row__p" data-progress="confusion"></span>
+            <svg class="i row__go" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a></li>
+          <li><a class="row" href="games/knn/index.html" data-game="knn" style="--ac: var(--hot)">
+            <span class="row__n num">03</span>
+            <span class="row__main"><span class="row__t">Ask the neighbours.</span><span class="row__m">how a doctor, a shop or a streaming app finds “similar” · 15 min</span></span>
+            <span class="row__p" data-progress="knn"></span>
+            <svg class="i row__go" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a></li>
+          <li><a class="row" href="games/branch/index.html" data-game="branch" style="--ac: var(--warn)">
+            <span class="row__n num">04</span>
+            <span class="row__main"><span class="row__t">Grow a decision tree.</span><span class="row__m">how a bank decides yes or no · 12 min</span></span>
+            <span class="row__p" data-progress="branch"></span>
+            <svg class="i row__go" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a></li>
+        </ol>
+
+        <p class="hero__foot">Play them in order or start anywhere. Progress is saved in this browser.</p>
+      </div>
+
+      <div class="viewer" aria-hidden="true">
+        <div class="viewer__frame" id="viewerFrame">
+          <canvas id="scene"></canvas>
+        </div>
+        <div class="titleblock viewer__tb" style="--cols: 3">
+          <div><span class="label">Sheet</span><span class="num" id="tbSheet">01 / 04</span></div>
+          <div><span class="label">Title</span><span class="num" id="tbTitle">Trace the Net</span></div>
+          <div><span class="label">Concept</span><span class="num" id="tbConcept">backpropagation</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes" id="instructors" aria-labelledby="notesH">
+      <h2 id="notesH">Running it in class</h2>
+      <div class="notes__grid">
+        <article>
+          <h3>Where each game fits</h3>
+          <table class="plan">
+            <tbody>
+              <tr><th scope="row">Trace the Net</th><td>after the lecture on backpropagation</td><td class="num">20 min</td></tr>
+              <tr><th scope="row">Call It</th><td>right before accuracy, precision and recall</td><td class="num">8 min</td></tr>
+              <tr><th scope="row">Ask Around</th><td>with k-nearest neighbours and overfitting</td><td class="num">15 min</td></tr>
+              <tr><th scope="row">Branch Out</th><td>with decision trees and overfitting</td><td class="num">12 min</td></tr>
+            </tbody>
+          </table>
+          <p>Levels unlock in order. For a demo from the front, open all of them in this browser.</p>
+          <p><button class="btn btn--sm" id="unlockAll" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Open every level</span></button></p>
+          <p data-only="local">The address <code>?unlock=all</code> does the same for one game.</p>
+        </article>
+
+        <article>
+          <h3>One deck for the whole room</h3>
+          <p>Call It deals a seeded deck. Same seed, same cards in the same order, same opponent slips. Set the size you want and <span data-only="local">share the link.</span><span data-only="hosted" hidden>share the code: students paste it into the seed box on the Call It setup screen and every setting follows.</span></p>
+          <form class="linker" id="linker" autocomplete="off">
+            <label>Cards <input type="number" id="lkCards" min="8" max="104" value="17"></label>
+            <label>Opponents <input type="number" id="lkBots" min="1" max="4" value="3"></label>
+            <label>Level <select id="lkLevel"><option>easy</option><option selected>medium</option><option>hard</option></select></label>
+            <label>Seed <input type="text" id="lkSeed" value="week1" maxlength="24"></label>
+            <output id="lkOut" class="num"></output>
+            <button class="btn btn--sm" id="lkCopy" type="button"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-only="local">Copy link</span><span data-only="hosted" hidden>Copy code</span></button>
+          </form>
+        </article>
+
+        <article>
+          <h3>Progress</h3>
+          <p>Each student's progress is saved in their own browser. Nothing is sent anywhere, and no account is needed.</p>
+          <p><button class="btn btn--sm" id="resetProg" type="button"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Reset progress in this browser</button></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hubfoot">
+    <div class="partners" aria-label="Project partners">
+      <img src="assets/brand/partners/tudelft-white.svg" alt="TU Delft" height="34">
+      <img src="assets/brand/partners/nko-white.png" alt="Nationaal Kennisinstituut Onderwijs" height="34">
+      <p>Part of <b>From Classroom to Reality</b>, a TU Delft project funded through the Comenius programme.</p>
+    </div>
+    <p class="hubfoot__fine">Card pictures come from the course's printed deck. Type: Bricolage Grotesque and JetBrains Mono (SIL OFL). Formulas: KaTeX (MIT). Icons: Lucide (ISC).</p>
+  </footer>
+</div>
+
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/pai-fx.js"></script>
+<script src="games/knn/engine.js"></script>
+<script src="games/knn/levels.js"></script>
+<script src="games/branch/tree.js"></script>
+<script src="games/branch/levels.js"></script>
+<script src="assets/js/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Breast Cancer Wisconsin (Diagnostic) Data Set
+W. H. Wolberg, W. N. Street and O. L. Mangasarian, 1995. UCI Machine Learning Repository,
+https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+assets/js/real-data.js holds a sample of 200 and a sample of 190 of the 569 patients, two of the 30 measurements each
+(mean texture and mean concave points for Ask Around; mean radius and mean concave points for Branch Out), rounded.
+The measurements are unchanged apart from rounding. The samples were drawn with a fixed random seed.

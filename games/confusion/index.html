@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call It · Practical AI</title>
+<meta name="description" content="A card duel against the computer. Each card shows a picture and what a model predicted. Call it first: true positive, false positive, true negative or false negative.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-call-it.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="confusion.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app" data-screen="setup">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 02 / 04</span>
+      <h1>Call It</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnQuit" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>End game</span></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Rules" title="Rules"><svg class="i" aria-hidden="true"><use href="#i-circle-help"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <!-- an ink-stamp texture for the verdicts: rough edges and uneven ink -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="inkstamp" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.06" numOctaves="3" seed="11" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.78" result="mask"/>
+      <feComposite in="rough" in2="mask" operator="in"/>
+    </filter>
+  </svg>
+
+  <div class="ground" id="ground" aria-hidden="true"></div>
+
+  <!-- setup -->
+  <main class="setup" id="setup">
+    <div class="setup__lead">
+      <h2 class="display">Call it.</h2>
+      <p class="lede">Each card shows a picture and the answer a model gave. Name the outcome before anyone else does. Fastest correct call takes the card.</p>
+      <div class="quad" aria-hidden="true">
+        <div class="quad__cell quad__cell--TP"><b>TP</b><span>True Positive</span></div>
+        <div class="quad__cell quad__cell--FN"><b>FN</b><span>False Negative</span></div>
+        <div class="quad__cell quad__cell--FP"><b>FP</b><span>False Positive</span></div>
+        <div class="quad__cell quad__cell--TN"><b>TN</b><span>True Negative</span></div>
+      </div>
+    </div>
+
+    <form class="setup__panel panel" id="setupForm" autocomplete="off">
+      <div class="field">
+        <div class="field__row"><label for="cards" class="label">Cards in the deck</label><output id="cardsOut" class="num"></output></div>
+        <input type="range" id="cards" min="8" max="104" step="1">
+        <div class="presets" id="presets" role="group" aria-label="Deck size presets"></div>
+        <p class="field__note">The full deck has 104 cards, 26 pictures at four outcomes each. Short games are quick to debrief.</p>
+      </div>
+
+      <div class="field">
+        <span class="label" id="botsLbl">Opponents</span>
+        <div class="seg" id="botsSeg" role="radiogroup" aria-labelledby="botsLbl"></div>
+        <div class="roster" id="roster"></div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="lvlLbl">Difficulty</span>
+        <div class="seg" id="lvlSeg" role="radiogroup" aria-labelledby="lvlLbl"></div>
+        <p class="field__note" id="lvlNote"></p>
+      </div>
+
+      <div class="field">
+        <label for="seed" class="label"><span data-only="local">Deck seed</span><span data-only="hosted" hidden>Class code or deck seed</span></label>
+        <div class="seedrow">
+          <input id="seed" type="text" spellcheck="false" autocapitalize="off" maxlength="60" aria-describedby="seedNote">
+          <button class="btn btn--sm" id="btnShuffle" type="button"><svg class="i" aria-hidden="true"><use href="#i-shuffle"/></svg>New</button>
+          <button class="btn btn--sm" id="btnCopy" type="button"><svg class="i" aria-hidden="true"><use href="#i-share-2"/></svg><span data-only="local">Copy class link</span><span data-only="hosted" hidden>Copy class code</span></button>
+        </div>
+        <p class="field__note" id="seedNote"><span data-only="local">Same seed, same deck. Share the link and every table plays the cards in the same order.</span><span data-only="hosted" hidden>Same seed, same deck. Copy the class code and share it: anyone who pastes it here gets your size, opponents, difficulty and the same cards in the same order.</span></p>
+      </div>
+
+      <button class="btn btn--go btn--lg setup__deal" id="btnDeal" type="submit"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Deal the cards</button>
+    </form>
+  </main>
+
+  <!-- table -->
+  <main class="table" id="table" hidden>
+    <div class="hud">
+      <div class="hud__item"><span class="label">Card</span><b class="num" id="hudCard"></b></div>
+      <div class="hud__item"><span class="label">In deck</span><b class="num" id="hudDeck"></b></div>
+      <div class="hud__item hud__keys"><span class="label">Call with</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span></div>
+      <p class="hud__tip" id="hudTip" aria-live="polite"></p>
+    </div>
+
+    <section class="seats" id="seats" aria-label="Opponents"></section>
+
+    <section class="mid">
+      <button class="deck" id="deck" type="button" aria-label="Flip the next card">
+        <span class="deck__stack" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="deck__count num" id="deckCount"></span>
+        <span class="deck__cta" id="deckCta"></span>
+      </button>
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <aside class="judge" id="judge" aria-live="polite"></aside>
+    </section>
+
+    <section class="me" id="me" aria-label="Your cards">
+      <div class="me__meta">
+        <span class="label">You</span>
+        <span class="me__pile"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><b class="num" id="myPile">0</b><span>won</span></span>
+        <span class="me__streak" id="myStreak"></span>
+      </div>
+      <div class="hand" id="hand" role="group" aria-label="Your four response cards"></div>
+    </section>
+  </main>
+
+  <!-- debrief -->
+  <main class="end" id="end" hidden></main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/pai-fx.js"></script>
+<script src="deck.js"></script>
+<script src="confusion.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+/* PRACTICAL AI design tokens
+   Palette taken from the TU Delft "AI Case Studies" slide template (From Classroom to Reality):
+   navy 0C2340, cyan 00A6D6, orange EC6842, green 6CC24A, yellow FFB81C, pink EF60A3, deep blue 0076A8, greys 5A6472 / C9D1DA / EEF3F7.
+   Cyan is the main signal (class A, forward, focus), orange is class B and anything flowing backward, green is correct,
+   yellow is a hint, pink is a wrong answer. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ground: deck navy, deepest to lifted */
+  --bp-950: #081a31;
+  --bp-900: #0c2340;
+  --bp-800: #112c4f;
+  --bp-700: #163860;
+  --bp-600: #1d4a7a;
+  --bp-500: #0076a8;
+
+  /* ink: deck white and greys */
+  --chalk: #eef3f7;
+  --chalk-2: #c9d1da;
+  --chalk-3: #9aa9bb;
+
+  /* hairlines */
+  --line-1: rgba(170,195,225, 0.09);
+  --line-2: rgba(170,195,225, 0.18);
+  --line-3: rgba(170, 195, 225, 0.34);
+  --line-4: rgba(200, 215, 235, 0.62);
+
+  /* signals */
+  --live: #00a6d6;   /* forward pass, class A, focus */
+  --hot: #ec6842;    /* backward pass, class B, redline */
+  --ok: #6cc24a;     /* correct, go, pass */
+  --warn: #ffb81c;   /* caution, hints */
+  --bad: #ef60a3;    /* wrong answers */
+
+  --live-wash: rgba(0, 166, 214, 0.12);
+  --hot-wash: rgba(236, 104, 66, 0.14);
+  --ok-wash: rgba(108, 194, 74, 0.13);
+  --bad-wash: rgba(239, 96, 163, 0.14);
+
+  /* roles */
+  --fg: var(--chalk);
+  --fg-2: var(--chalk-2);
+  --fg-3: var(--chalk-3);
+  --bg: var(--bp-800);
+  --panel: rgba(8, 26, 49, 0.9);
+  --panel-2: rgba(22, 56, 96, 0.55);
+  --rule: var(--line-2);
+
+  /* the effects library reads these */
+  --fx-bg: #112c4f;
+  --fx-surface: #163860;
+  --fx-ink: #9fd8ee;
+  --fx-muted: #5a7a9f;
+  --fx-accent: #00a6d6;
+  --fx-accent-ink: #081a31;
+
+  /* type */
+  --font-ui: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.84rem;
+  --t-md: 1rem;
+  --t-lg: 1.2rem;
+  --t-xl: 1.55rem;
+  --t-2xl: 2.15rem;
+  --t-3xl: clamp(2.6rem, 5vw, 4.6rem);
+  --t-4xl: clamp(3.4rem, 8.4vw, 6rem);
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --s9: 112px;
+
+  --r1: 2px;
+  --r2: 4px;
+  --r3: 8px;
+
+  /* motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);       /* exponential ease-out */
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --d1: 120ms;
+  --d2: 220ms;
+  --d3: 380ms;
+  --d4: 640ms;
+
+  --bar-h: 56px;
+}

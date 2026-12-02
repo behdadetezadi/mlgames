@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trace the Net · Practical AI</title>
+<meta name="description" content="Do the forward pass and backpropagation by hand, one neuron at a time, and watch the signal travel through the network.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-trace-the-net.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="backprop.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 01 / 04</span>
+      <h1>Trace the Net</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnLevels" type="button"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span id="levelLabel">Level 1</span></button>
+      <button class="btn btn--icon btn--sm" id="btnRestart" type="button" aria-label="Restart this level" title="Restart this level"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Briefing: the four moves and their formulas" title="Briefing"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="board" aria-label="Network">
+      <div class="rail" id="rail" aria-label="Progress">
+        <ol class="rail__phases" id="railPhases"></ol>
+        <div class="rail__bar" aria-hidden="true"><i id="railBar"></i></div>
+      </div>
+      <div class="netwrap" id="netwrap">
+        <svg id="net" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Neural network diagram"></svg>
+        <div class="banner" id="banner" aria-hidden="true"></div>
+        <div class="skiphint" id="skipHint" hidden>Click anywhere to skip</div>
+        <div class="netctl">
+          <button class="btn btn--sm" id="btnMaths" type="button" aria-pressed="true" title="Act out each step with its numbers after you answer"><svg class="i" aria-hidden="true"><use href="#i-calculator"/></svg><span>Show the maths</span></button>
+          <button class="btn btn--sm" id="btnOverview" type="button" aria-pressed="false" title="Show the whole network"><svg class="i" aria-hidden="true"><use href="#i-maximize"/></svg><span>Whole network</span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="console" id="console" aria-label="Current task">
+      <div class="console__scroll">
+      <div class="console__head">
+        <span class="chip chip--live" id="phaseChip">Forward</span>
+        <span class="num step-count" id="stepCount"></span>
+        <button class="btn btn--icon btn--sm" id="btnSheet" type="button" aria-label="Formula sheet" title="Formula sheet"><svg class="i" aria-hidden="true"><use href="#i-sigma"/></svg></button>
+      </div>
+
+      <div class="task" id="task">
+        <h2 id="taskTitle"></h2>
+        <div class="formula" id="formulaSym" aria-label="Formula"></div>
+        <div class="amounts" id="amounts" hidden><span class="label">Amounts</span><div class="needs" id="needs"></div></div>
+        <div class="formula formula--num" id="formulaNum" aria-label="Formula with numbers" hidden></div>
+        <p class="why" id="why" hidden></p>
+      </div>
+
+
+      <div class="actions" id="actions">
+        <button class="btn btn--sm" id="btnHint" type="button"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg><span>Hint</span></button>
+        <button class="btn btn--sm" id="btnSolve" type="button" title="Show every answer, one step at a time. It costs stars."><svg class="i" aria-hidden="true"><use href="#i-wand-sparkles"/></svg><span>Solve for me</span></button>
+        <button class="btn btn--sm" id="btnAuto" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-chevrons-right"/></svg><span>Autofill group</span></button>
+        <span class="rounding num" id="rounding"></span>
+      </div>
+
+      <details class="values" id="values">
+        <summary><span class="label">Values so far</span><svg class="i" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="values__grid" id="valuesGrid"></div>
+      </details>
+      </div>
+      <div class="console__foot">
+      <div class="solvebar" id="solvebar" hidden>
+        <p class="solvebar__t"><b id="solveMsg">Solving for you</b><span>Each press shows the next answer, worked out on the network. This costs stars.</span></p>
+        <div class="solvebar__row">
+          <button class="btn btn--go" id="solveNext" type="button">Show the answer</button>
+          <button class="btn btn--sm" id="solvePlay" type="button">Play all</button>
+          <button class="btn btn--sm" id="solveStop" type="button">Stop</button>
+        </div>
+      </div>
+      <form class="entry" id="entry" autocomplete="off" novalidate>
+        <label class="entry__sym" for="ans" id="ansLabel"></label>
+        <input id="ans" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="fb" placeholder="your answer">
+        <button class="btn btn--go entry__go" type="submit">Check <kbd>↵</kbd></button>
+      </form>
+      <div class="keypad" id="keypad" aria-label="Entry keypad"></div>
+      <div class="feedback" id="fb" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="briefing.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

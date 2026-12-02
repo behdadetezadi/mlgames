@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Branch Out · Practical AI</title>
+<meta name="description" content="Grow a decision tree by cutting a scatter plot with axis-aligned splits. Watch Gini impurity fall, see greedy splitting fail on XOR, and catch overfitting on hidden test points.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-branch-out.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="branch.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 04 / 04</span>
+      <h1>Branch Out</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnLevels" type="button"><svg class="i" aria-hidden="true"><use href="#i-git-branch"/></svg><span id="levelLabel">Level 1</span></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Briefing: trees, Gini impurity and overfitting" title="Briefing"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="plane" id="planeWrap" aria-label="Scatter plot">
+      <svg id="plane" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scatter plot of two classes. Click to cut it with a vertical or horizontal line."></svg>
+      <div class="plane__legend" aria-hidden="true">
+        <span><i class="pt pt--a"></i><em id="legA">class A</em></span><span><i class="pt pt--b"></i><em id="legB">class B</em></span><span><i class="pt pt--bad"></i>misclassified</span><span class="legend__test" hidden><i class="pt pt--test"></i>hidden test point</span>
+      </div>
+      <div class="banner" id="banner" aria-hidden="true"></div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Tree and controls">
+      <div class="side__scroll">
+      <header class="goal" id="goal">
+        <div class="goal__head"><h2 id="lvName">One Cut</h2><span class="chip chip--live" id="lvConcept"></span></div>
+        <p class="goal__text" id="goalText"></p>
+        <div class="status">
+          <div class="stat"><span class="label" id="mAccLbl">Training accuracy</span><b class="num" id="mAcc">50%</b><div class="bar"><i id="mAccBar"></i><u id="mAccGoal"></u></div></div>
+          <div class="stat"><span class="label">Leaves</span><b class="num" id="mLeaves">1 / 2</b><div class="dots" id="mDots"></div></div>
+        </div>
+      </header>
+
+      <div class="inspect" id="inspect" aria-live="polite"></div>
+
+      <figure class="treebox">
+        <figcaption class="label">Your tree</figcaption>
+        <svg id="tree" role="img" aria-label="The decision tree you have built so far"></svg>
+      </figure>
+
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="radiogroup" aria-label="Cut direction">
+          <button type="button" role="radio" id="axX" aria-checked="true" title="Vertical cut: x₁ ≤ t (key X)"><svg class="i" aria-hidden="true"><use href="#i-move-right"/></svg>Vertical</button>
+          <button type="button" role="radio" id="axY" aria-checked="false" title="Horizontal cut: x₂ ≤ t (key Y)"><svg class="i" aria-hidden="true" style="transform:rotate(-90deg)"><use href="#i-move-right"/></svg>Horizontal</button>
+        </div>
+        <div class="toolbar__row">
+          <button class="btn btn--sm" id="btnHint" type="button"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg>Best cut</button>
+          <button class="btn btn--sm" id="btnVisit" type="button" title="Drop a new case down your tree (key N)"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Drop a case</button>
+          <button class="btn btn--sm" id="btnUndo" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-undo-2"/></svg>Undo</button>
+          <button class="btn btn--sm" id="btnCut" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg>Cut here</button>
+        </div>
+        <button class="btn btn--go btn--lg" id="btnSubmit" type="button"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="submitLbl">Test my tree</span></button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="tree.js"></script>
+<script src="../../assets/js/real-data.js"></script>
+<script src="levels.js"></script>
+<script src="briefing.js"></script>
+<script src="branch.js"></script>
+</body>
+</html>
