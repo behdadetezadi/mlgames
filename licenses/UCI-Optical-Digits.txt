@@ -1,0 +1,8 @@
+Optical Recognition of Handwritten Digits
+E. Alpaydin and C. Kaynak (1998). UCI Machine Learning Repository. https://doi.org/10.24432/C50P49
+Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Used in Slide the Window, level 7 (games/window/digits.js): a random sample of 240 of the 5,620 digits, only the classes 5 and 8,
+60 of each from the original training file (30 writers) and 60 of each from the original test file (13 other writers).
+The 8 x 8 pixel values (0 to 16) are unchanged and written one character per pixel.
