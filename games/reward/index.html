@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learn by Doing · Practical AI</title>
+<meta name="description" content="Reinforcement learning with a small robot. Do a Q-learning update by hand, balance exploring and exploiting, set its patience, write its reward and see it gamed, then train a noughts and crosses player from nothing.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-learn-by-doing.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/game.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 09 / 10</span>
+      <h1>Learn by Doing</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnLevels" type="button"><svg class="i" aria-hidden="true"><use href="#i-bot"/></svg><span id="levelLabel">Level 1</span></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Briefing: rewards, Q-values, exploring and patience" title="Briefing"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="plane" id="planeWrap" aria-label="The robot's world">
+      <svg id="plot" class="plot" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-roledescription="robot world"></svg>
+      <div class="plane__legend" id="legend" aria-hidden="true"></div>
+      <div class="banner" id="banner" aria-hidden="true"></div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Goal, numbers and controls">
+      <div class="side__scroll">
+        <header class="goal">
+          <div class="goal__head"><h2 id="lvName">First Steps</h2><span class="chip chip--live" id="lvConcept"></span></div>
+          <p class="goal__text" id="goalText"></p>
+          <ol class="todo" id="todo" aria-label="What to do"></ol>
+          <div class="status"><div class="stat" id="stat1"></div><div class="stat" id="stat2"></div></div>
+        </header>
+        <div class="inspect" id="inspect"></div>
+        <p class="sr-only" id="say" aria-live="polite"></p>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="levers" id="levers"></div>
+        <form class="answer" id="answer" hidden autocomplete="off">
+          <label for="ansIn">New value</label>
+          <input id="ansIn" type="text" inputmode="text" spellcheck="false" placeholder="number or sum" aria-describedby="ansHelp">
+          <button class="btn btn--go" type="submit"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Check</button>
+          <span class="sr-only" id="ansHelp">You can type the calculation, for example 0 + 0.5 * 4</span>
+        </form>
+        <div class="dpad" id="dpad" role="group" aria-label="Drive the robot" hidden>
+          <button class="btn btn--icon" data-a="3" type="button" aria-label="Left"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+          <button class="btn btn--icon" data-a="0" type="button" aria-label="Up"><svg class="i" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+          <button class="btn btn--icon" data-a="2" type="button" aria-label="Down"><svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></button>
+          <button class="btn btn--icon" data-a="1" type="button" aria-label="Right"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        </div>
+        <div class="toolbar__row">
+          <button class="btn btn--sm" id="btnHint" type="button" title="Hint (key H)"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg>Hint</button>
+          <button class="btn btn--sm" id="btnReplay" type="button" title="Key R" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span id="replayLbl">Watch again</span></button>
+        </div>
+        <button class="btn btn--go btn--lg" id="btnSubmit" type="button"><svg class="i" aria-hidden="true"><use href="#i-repeat-2"/></svg><span id="submitLbl">Train</span></button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="briefing.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

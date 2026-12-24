@@ -19,7 +19,8 @@ test('level counts agree with the levels files, and every new game has a complet
     const w = load(...scripts), L = w[ns + '_LEVELS'], levels = Array.isArray(L) ? L : L.LEVELS;
     assert.equal(levels.length, GAMES.find(g => g.key === key).levels, key);
     levels.forEach((lv, i) => {
-      assert.equal(lv.id, i + 1); for (const f of ['name', 'concept', 'goalHtml']) assert.ok(lv[f], `${key} ${lv.id} ${f}`);
+      assert.equal(lv.id, i + 1); for (const f of ['name', 'concept']) assert.ok(lv[f], `${key} ${lv.id} ${f}`);
+      assert.equal(typeof lv.goalHtml, 'string', `${key} ${lv.id} goalHtml`);     // '' where the goal changes per round; the browser test below reads it on the page
       assert.ok(lv.lesson.length >= 2); for (const f of ['title', 'story', 'real']) assert.ok(lv.case[f], `${key} ${lv.id} case.${f}`);
     });
     const c = w.PAI.cases[key]; assert.ok(c && c.title && c.lead && c.scale.rows.length && c.real.body && c.bridge, `${key} finale`);

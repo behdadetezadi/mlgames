@@ -56,3 +56,9 @@ test('teach: paths work from the keyboard', async () => {
   const p = await B.open('teach.html'); await p.focus('#pt0'); await p.keyboard.press('ArrowRight'); assert.equal(await p.getAttribute('#pt1', 'aria-selected'), 'true'); assert.match(await p.textContent('#path'), /mixed group/);
   await p.keyboard.press('End'); assert.equal(await p.evaluate(() => document.activeElement.id), 'pt3');
 });
+test('every level of the new games states its goal on the page', async () => {
+  const p = await B.open('index.html');
+  for (const key of ['descent', 'flock', 'window', 'attend', 'reward', 'line']) for (let l = 1; l <= 7; l++) {
+    await p.goto(`${B.base}games/${key}/index.html?unlock=all&level=${l}`); assert.ok((await p.textContent('#goalText')).trim().length > 20, `${key} ${l}`);
+  }
+});

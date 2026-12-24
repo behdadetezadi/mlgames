@@ -1,0 +1,113 @@
+/* Learn by Doing: only what is special about this game; the rest is assets/css/game.css */
+
+:root { --up: #6cc24a; --down: #ef60a3; }
+
+.plot { cursor: default; }
+.plot.is-live .cell { cursor: pointer; }
+
+/* the world */
+.L-things, .L-old, .L-arrows, .L-trail, .L-cursor, .L-fx { pointer-events: none; }   /* clicks go to the cells underneath */
+.cell__f { fill: #10294a; stroke: rgba(170, 195, 225, 0.2); stroke-width: 1; }
+.cell--wall .cell__f { fill: #07152a; stroke: rgba(170, 195, 225, 0.1); }
+.cell--wall path { stroke: rgba(170, 195, 225, 0.16); stroke-width: 1.5; }
+.tri { stroke: rgba(8, 26, 49, 0.9); stroke-width: 1; }
+.tri-t { font: 600 14px var(--font-mono); fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.arrow { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+.arrow-t { font: 700 13px var(--font-mono); fill: #fff; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #081a31; stroke-width: 4px; pointer-events: none; }
+.tile-t { font: 700 18px var(--font-mono); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.start-t { font: 600 11px var(--font-mono); fill: var(--fg-3); letter-spacing: 0.06em; pointer-events: none; }
+.trail { fill: none; stroke: var(--warn); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; pointer-events: none; }
+.trail--old { stroke: var(--chalk); stroke-width: 2.5; stroke-dasharray: 3 8; opacity: 0.7; }
+.trail--train { stroke: var(--live); stroke-width: 2; opacity: 0.55; }
+.cursor { fill: none; stroke: #fff; stroke-width: 3; pointer-events: none; }
+.bot { pointer-events: none; }
+.bot--move { transition: transform 0.13s var(--ease); }
+.bot__b { fill: var(--chalk); stroke: var(--bp-950); stroke-width: 1.6; }
+.bot__e { fill: var(--live); }
+.bot__l { fill: var(--warn); stroke: var(--bp-950); stroke-width: 1; }
+.bot.is-down .bot__b { fill: var(--down); }
+.bot.is-up .bot__b { fill: var(--up); }
+.float { font: 700 22px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: #081a31; stroke-width: 5px; pointer-events: none; animation: floatUp 0.9s var(--ease) both; }
+@keyframes floatUp { from { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
+
+/* the chart under the world */
+.ch-t { font: 650 14px var(--font-ui); fill: var(--fg-2); }
+.ch-a { font: 500 11.5px var(--font-mono); fill: var(--fg-3); }
+.ch-g { stroke: rgba(170, 195, 225, 0.14); stroke-width: 1; }
+.ch-box { fill: rgba(8, 26, 49, 0.45); stroke: var(--line-2); }
+.ch-n { font: 600 12px var(--font-mono); paint-order: stroke; stroke: #0a1e38; stroke-width: 4px; }
+
+/* the coffee machines */
+.mach { cursor: pointer; }
+.mach__b { fill: #17365e; stroke: var(--line-4); stroke-width: 1.5; transition: stroke 0.2s; }
+.mach:hover .mach__b, .mach.is-on .mach__b { stroke: #fff; stroke-width: 2.5; }
+.mach.is-hit .mach__b { stroke: var(--up); stroke-width: 3.5; } .mach.is-miss .mach__b { stroke: var(--down); stroke-width: 3.5; }
+.mach__n { font: 800 34px var(--font-ui); fill: var(--fg); text-anchor: middle; }
+.mach__v { font: 700 20px var(--font-mono); fill: var(--fg); text-anchor: middle; }
+.mach__s { font: 500 13px var(--font-mono); fill: var(--fg-2); text-anchor: middle; }
+
+/* noughts and crosses */
+.sq { fill: #10294a; stroke: var(--line-4); stroke-width: 2; }
+.plot.is-live .sq--free { cursor: pointer; }
+.plot.is-live .sq--free:hover { fill: #1a3f6d; }
+.mark { fill: none; stroke-width: 11; stroke-linecap: round; pointer-events: none; }
+.mark--x { stroke: var(--clsA); } .mark--o { stroke: var(--clsB); }
+.winline { stroke: #fff; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.sq-v { font: 600 17px var(--font-mono); fill: var(--fg-2); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+/* legend keys */
+.lk { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.lk--up { background: var(--up); } .lk--down { background: var(--down); }
+.lk--trail { height: 0; width: 16px; border-top: 4px solid var(--warn); border-radius: 0; } .lk--old { height: 0; width: 16px; border-top: 3px dotted var(--chalk); border-radius: 0; }
+
+/* the panel */
+.side__scroll { position: relative; }   /* keeps the screen-reader text inside the scroller, so it never lengthens the page */
+.formula { display: grid; gap: 6px; padding: var(--s3) var(--s4); border: 1px solid var(--line-3); border-radius: var(--r2); background: var(--panel-2); font: 500 13px / 1.5 var(--font-mono); color: var(--fg-2); }
+.formula p { margin: 0; }
+.formula .k { color: var(--fg-3); }
+.formula .r { color: var(--ok); font-weight: 700; } .formula .n { color: var(--warn); font-weight: 700; } .formula .o { color: var(--live); font-weight: 700; }
+.formula .big { font-size: 1.15rem; font-weight: 700; color: var(--fg); }
+.amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 6px var(--s3); margin: 0; }
+.amounts div { display: grid; gap: 1px; } .amounts dt { color: var(--fg-3); font: 500 11px / 1.3 var(--font-ui); } .amounts dd { margin: 0; font: 700 1.05rem / 1.2 var(--font-mono); color: var(--fg); }
+.inspect p { margin: 0; line-height: 1.5; color: var(--fg-2); }
+.inspect .is-ok { color: var(--ok); font-weight: 700; } .inspect .is-bad { color: var(--bad); font-weight: 700; }
+.vals { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vals li { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 4.4em; gap: var(--s3); align-items: center; font: 500 12px / 1.3 var(--font-mono); color: var(--fg-2); }
+.vals .t { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; } .vals .t i { display: block; height: 100%; border-radius: 4px; background: var(--up); } .vals .t i.neg { background: var(--down); }
+.vals b { text-align: right; } .vals li.is-top { color: var(--fg); } .vals li.is-top span:first-child::after { content: " ◂"; color: var(--warn); }
+.log { width: 100%; border-collapse: collapse; font: 500 12px / 1.3 var(--font-mono); color: var(--fg-2); }
+.log th, .log td { padding: 6px 0; border-top: 1px solid var(--line-2); text-align: left; font-weight: 500; } .log td:last-child { text-align: right; color: var(--fg); font-weight: 600; } .log th { color: var(--fg-3); padding-right: var(--s3); }
+.checks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; gap: var(--s2); align-items: baseline; color: var(--fg-2); }
+.checks li::before { content: "✕"; color: var(--bad); font-weight: 700; } .checks li.ok::before { content: "✓"; color: var(--ok); }
+
+/* controls */
+.levers { display: grid; gap: var(--s3); }
+.levers:empty { display: none; }
+.steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s4); }
+.stepper { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
+.stepper__n { font-size: var(--t-sm); font-weight: 600; color: var(--fg); min-width: 0; }
+.stepper__c { display: inline-grid; grid-template-columns: 28px 2.3em 28px; align-items: center; border: 1px solid var(--line-3); border-radius: var(--r2); }
+.stepper__c button { height: 32px; border: 0; background: transparent; cursor: pointer; font: 600 18px / 1 var(--font-mono); color: var(--fg-2); }
+.stepper__c button:hover { background: var(--line-1); color: var(--fg); } .stepper__c button:disabled { opacity: 0.35; cursor: default; }
+.stepper__c output { text-align: center; font: 700 15px / 1 var(--font-mono); color: var(--warn); }
+.levers.is-busy { opacity: 0.55; pointer-events: none; }
+.toolbar .seg button { padding: 0 6px; white-space: nowrap; }
+.dpad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.dpad .btn { width: 100%; height: 46px; font-size: 1.1rem; }
+.answer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); align-items: center; }
+.answer label { font-weight: 650; font-size: var(--t-sm); }
+.answer input { height: 44px; padding: 0 12px; border: 1px solid var(--live); border-radius: var(--r2); background: var(--bp-900); color: var(--fg); font: 600 1rem var(--font-mono); }
+.answer .btn { height: 44px; }
+
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .steppers { gap: 6px var(--s2); } .stepper__n { font-size: 11px; line-height: 1.15; } .stepper__c { grid-template-columns: 22px 1.9em 22px; } .stepper__c button { height: 28px; }
+  .levers { gap: 6px; } .toolbar .seg button { height: 30px; font-size: var(--t-xs); } .lever__ctl input[type="range"] { height: 22px; }
+  /* hint and replay shrink to their icons, next to the main button; font-size 0 keeps their names for screen readers */
+  .toolbar { grid-template-columns: auto minmax(0, 1fr); } .levers, .answer, .dpad { grid-column: 1 / -1; }
+  .toolbar__row .btn { width: 40px; height: 40px; padding: 0; gap: 0; font-size: 0; } .toolbar__row .btn span { font-size: 0; } .toolbar__row .btn .i { width: 18px; height: 18px; }
+  .toolbar .btn--lg { height: 40px; padding: 0 var(--s2); font-size: var(--t-sm); }
+  .answer { grid-template-columns: minmax(0, 1fr) auto; } .answer label { display: none; }
+  .dpad .btn { height: 40px; }
+}
+@media (max-width: 400px) { .steppers { gap: var(--s2); } .stepper__c { grid-template-columns: 26px 2em 26px; } }
