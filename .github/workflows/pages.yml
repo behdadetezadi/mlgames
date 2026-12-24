@@ -27,7 +27,7 @@ jobs:
       # only the website goes up: no slides, tools, print deck or old snapshots
       - run: |
           mkdir _site
-          cp -r index.html assets games _site/
+          cp -r index.html teach.html assets games _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

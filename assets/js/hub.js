@@ -222,12 +222,17 @@
 
   /* ------------------------------------------------------------ the viewer */
 
-  const GAMES = {
-    backprop: { sheet: '01 / 04', title: 'Trace the Net', concept: 'backpropagation', draw: sceneBackprop },
-    confusion: { sheet: '02 / 04', title: 'Call It', concept: 'confusion matrix', draw: sceneCall },
-    knn: { sheet: '03 / 04', title: 'Ask Around', concept: 'k-nearest neighbours', draw: sceneKnn },
-    branch: { sheet: '04 / 04', title: 'Branch Out', concept: 'decision trees', draw: sceneBranch },
-  };
+  const CAT = window.PAI_CATALOG, SCENES = window.PAI_SCENES || {}, total = String(CAT.GAMES.length).padStart(2, '0');
+  const K = { COL, rgba, glow, rr, mono, ui, gridBg, ease, easeIO, clamp };       // what a game's scene.js draws with
+  const OWN = { backprop: sceneBackprop, confusion: sceneCall, knn: sceneKnn, branch: sceneBranch };
+  const draw = (g, c, t, w, h) => (OWN[g] ? OWN[g](c, t, w, h) : SCENES[g] && SCENES[g].draw(c, t, w, h, K));
+
+  $('#index').innerHTML = CAT.GAMES.map(g => `<li><a class="row" href="${CAT.href(g.key)}" data-game="${g.key}" style="--ac: var(--${g.accent})">
+    <span class="row__n num">${g.n}</span>
+    <span class="row__main"><span class="row__t">${g.verb}</span><span class="row__m"><b>${g.title}</b> · ${g.real} · ${g.min} min</span></span>
+    <span class="row__p" data-progress="${g.key}"></span>
+    ${PAI.icon('arrow-right', 'row__go')}</a></li>`).join('');
+
   let active = 'backprop', t0 = performance.now(), raf = 0, visible = true, size = { w: 0, h: 0, dpr: 1 };
 
   function resize() {
@@ -241,7 +246,7 @@
     const t = (performance.now() - t0) / 1000;
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0); ctx.clearRect(0, 0, size.w, size.h);
     ctx.fillStyle = '#0c2340'; ctx.fillRect(0, 0, size.w, size.h);
-    try { GAMES[active].draw(ctx, PAI.reduced ? 5.6 : t, size.w, size.h); } catch (e) { /* a scene must never break the page */ }
+    ctx.save(); try { draw(active, ctx, PAI.reduced ? 5.6 : t, size.w, size.h); } catch (e) { /* a scene must never break the page */ } ctx.restore();
   }
   function loop() { raf = 0; if (!visible || PAI.reduced) return; drawNow(); raf = requestAnimationFrame(loop); }
   function start() { if (!raf && visible && !PAI.reduced) raf = requestAnimationFrame(loop); }
@@ -250,7 +255,7 @@
     if (g === active) return;
     active = g; t0 = performance.now();
     $$('.row').forEach(r => r.classList.toggle('is-active', r.dataset.game === g));
-    const G = GAMES[g]; $('#tbSheet').textContent = G.sheet; $('#tbTitle').textContent = G.title; $('#tbConcept').textContent = G.concept;
+    const G = CAT.get(g); $('#tbSheet').textContent = `${G.n} / ${total}`; $('#tbTitle').textContent = G.title; $('#tbConcept').textContent = G.concept;
     frame.classList.remove('is-swap'); void frame.offsetWidth; frame.classList.add('is-swap');
     if (PAI.reduced) drawNow(); else start();
   }
@@ -270,13 +275,14 @@
   /* ------------------------------------------------------------ progress */
 
   function progressText() {
-    const p = PAI.progress.all(), put = (g, html) => { const n = $(`[data-progress="${g}"]`); if (n) n.innerHTML = html; };
-    const n = o => Object.keys(o || {}).length;
-    const b = p.backprop || {}, c = p.confusion || {}, kn = p.knn || {}, br = p.branch || {};
-    put('backprop', n(b.levels) ? `<b>${n(b.levels)}</b> of 6 solved` : 'new');
-    put('confusion', c.played ? `<b>${c.played}</b> played${c.bestAccuracy != null ? ` · best ${c.bestAccuracy}%` : ''}` : 'new');
-    put('knn', n(kn.levels) ? `<b>${n(kn.levels)}</b> of ${window.KLV.LEVELS.length} solved` : 'new');
-    put('branch', n(br.levels) ? `<b>${n(br.levels)}</b> of 6 solved` : 'new');
+    const p = PAI.progress.all();
+    CAT.GAMES.forEach(g => {
+      const node = $(`[data-progress="${g.key}"]`), q = p[g.key] || {}, n = Object.keys(q.levels || {}).length;
+      node.innerHTML = g.levels ? (n ? `<b>${n}</b> of ${g.levels} solved` : 'new') : (q.played ? `<b>${q.played}</b> played${q.bestAccuracy != null ? ` · best ${q.bestAccuracy}%` : ''}` : 'new');
+    });
+    const solved = CAT.GAMES.reduce((s, g) => s + Object.keys((p[g.key] || {}).levels || {}).length, 0), all = CAT.GAMES.reduce((s, g) => s + g.levels, 0);
+    if (solved) $('#heroFoot').innerHTML = `You have solved <b>${solved}</b> of ${all} levels. Progress is saved in this browser.`;
+    else $('#heroFoot').textContent = 'Start anywhere: each game stands on its own. Progress is saved in this browser.';
   }
   progressText();
 
@@ -296,6 +302,19 @@
   const paintUnlock = () => { const on = !!PAI.store.get('unlockAll', false); un.setAttribute('aria-pressed', String(on)); un.querySelector('span').textContent = on ? 'Every level is open. Lock again' : 'Open every level'; };
   un.addEventListener('click', () => { PAI.store.set('unlockAll', !PAI.store.get('unlockAll', false)); paintUnlock(); PAI.ui.toast(PAI.store.get('unlockAll', false) ? 'Every level is open in this browser.' : 'Levels unlock in order again.'); });
   paintUnlock();
+  $('#makeCode').addEventListener('click', () => {
+    const name = PAI.store.get('codeName', '');
+    const m = PAI.ui.modal({
+      title: 'Your progress code',
+      html: `<p>Type your name or student number, then copy the code and paste it wherever your teacher asks for it. The code holds that name, today's date and your stars. It is made here and sent nowhere.</p>
+        <label class="codebox"><span class="label">Name or student number</span><input type="text" id="pcName" maxlength="40" value="${PAI.esc(name)}" autocomplete="off"></label><output class="codebox__out num" id="pcOut" for="pcName"></output>`,
+      actions: [{ label: 'Close' }, { label: 'Copy code', kind: 'go', icon: 'copy', close: false, onClick: () => { if (code()) PAI.ui.copy(code(), 'Progress code copied.'); else inp.focus(); } }],
+    });
+    const inp = $('#pcName', m.el), out = $('#pcOut', m.el);
+    const code = () => (inp.value.trim() ? window.PAI_CODE.encode({ name: inp.value.trim(), date: new Date(), progress: PAI.progress.all() }) : '');
+    const paint = () => { PAI.store.set('codeName', inp.value.trim()); out.textContent = code() || 'Type a name to see your code.'; };
+    inp.addEventListener('input', paint); paint(); inp.focus();
+  });
   $('#resetProg').addEventListener('click', () => {
     PAI.ui.modal({ title: 'Reset progress?', html: '<p>This clears stars, solved levels and best scores saved in this browser. It cannot be undone.</p>', actions: [{ label: 'Cancel' }, { label: 'Reset', kind: 'hot', onClick: () => { PAI.store.set('progress', {}); progressText(); PAI.ui.toast('Progress reset.'); } }] });
   });

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For instructors · Practical AI</title>
+<meta name="description" content="Teach with Practical AI: course paths, a lesson card with debrief questions for each game, printable worksheets with answers, and a reader for students' progress codes.">
+<meta name="theme-color" content="#081c35">
+<link rel="icon" type="image/svg+xml" href="assets/brand/svg/pai-app-icon.svg">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/hub.css">
+<link rel="stylesheet" href="assets/css/teach.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eaf3ff;background:#081c35">This page needs JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet teach" id="screen">
+  <header class="hubbar">
+    <a class="wordmark" href="index.html" aria-label="Practical AI home"><img src="assets/brand/svg/pai-lockup-on-dark.svg" alt="Practical AI" width="190" height="45"></a>
+    <nav class="hubnav" aria-label="Page"><a href="#paths">Paths</a><a href="#lessons">Lessons</a><a href="#codes">Codes</a></nav>
+  </header>
+  <main class="teach__main">
+    <section class="teach__intro">
+      <h1>Teach with it</h1>
+      <p>Everything you need to run a game in class and talk about it afterwards. Nothing here needs an account, and nothing leaves your browser.</p>
+    </section>
+
+    <section id="paths" aria-labelledby="pathsH">
+      <h2 id="pathsH">Pick a path</h2>
+      <div class="seg pathseg" role="tablist" aria-label="Course paths" id="pathTabs"></div>
+      <div class="path" id="path" role="tabpanel" tabindex="0"></div>
+    </section>
+
+    <section id="lessons" aria-labelledby="lessonsH">
+      <h2 id="lessonsH">Lesson cards</h2>
+      <p class="teach__sub">Open a card for the plan, the questions and the usual mistake. Worksheets print on one or two sides, with the answers on a separate page if you want them.</p>
+      <div class="lessons" id="lessonList"></div>
+    </section>
+
+    <section id="codes" aria-labelledby="codesH">
+      <h2 id="codesH">Read progress codes</h2>
+      <p class="teach__sub">On the home page, <b>Make my progress code</b> gives each student one line of text with their name, the date and their stars. Collect the codes any way you like, paste them all here, and you get a table. The table is made in this browser and is gone when you close the page.</p>
+      <label class="codebox"><span class="label">Paste the codes, one after another</span><textarea id="codeIn" rows="5" spellcheck="false" placeholder="PAI1.…"></textarea></label>
+      <p class="codes__msg" id="codeMsg" role="status"></p>
+      <div class="codes__wrap" id="codeWrap" hidden tabindex="0" aria-label="Class progress"><table class="codes" id="codeTable"></table></div>
+      <p class="codes__act" id="codeAct" hidden><button class="btn btn--sm" id="codeCsv" type="button"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download as CSV</button></p>
+      <p class="teach__fine">A code carries a checksum, so a code that was cut short is reported. It is not proof of who played: a student could copy a friend's work or write a code by hand. Use it for participation, not for a grade that matters.</p>
+    </section>
+  </main>
+  <footer class="hubfoot">
+    <div class="partners" aria-label="Project partners">
+      <img src="assets/brand/partners/tudelft-white.svg" alt="TU Delft" height="34">
+      <img src="assets/brand/partners/nko-white.png" alt="Nationaal Kennisinstituut Onderwijs" height="34">
+      <p>Part of <b>From Classroom to Reality</b>, a TU Delft project funded through the Comenius programme.</p>
+    </div>
+  </footer>
+</div>
+<div class="print" id="print" aria-hidden="true"></div>
+
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/progress-code.js"></script>
+<script src="assets/js/lessons.js"></script>
+<script src="assets/js/teach.js"></script>
+</body>
+</html>

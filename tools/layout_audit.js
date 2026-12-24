@@ -14,6 +14,7 @@ window.__audit = function () {
   const vw = innerWidth, vh = innerHeight, issues = [];
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'HTML', 'BODY', 'HEAD']);
   const visible = el => {
+    if (el.checkVisibility && !el.checkVisibility()) return false;          // for one, the inside of a closed <details>
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       const cs = getComputedStyle(n);
       if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false;
