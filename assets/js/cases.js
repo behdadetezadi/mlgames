@@ -1,5 +1,6 @@
 /* Practical AI: the real case behind each game, shown when you finish ("you just did this").
-   Per-level cases live in each game's levels.js; this file holds the end-of-game cards and the helpers that draw them. */
+   Per-level cases live in each game's levels.js; this file holds the end-of-game cards of games 01 to 04 and the helpers that draw them.
+   Games 05 to 10 register their own card in their folder: PAI.cases.<key> = { ... } (same shape as below). */
 (function (global) {
   'use strict';
   const PAI = global.PAI, esc = PAI.esc;
@@ -42,7 +43,7 @@
   /* the story shown at the top of a level: a small kicker, the situation, and an honest note about the data */
   PAI.ui.caseStory = function (c, n) {
     return `<div class="casebox"><span class="label">Case ${n} · ${esc(c.title)}</span><p>${c.story}</p>` +
-      (c.simulated ? '<p class="casebox__note">The points are simulated, shaped like the real thing.</p>' : '<p class="casebox__note casebox__note--real">Real measurements, not simulated.</p>') + '</div>';
+      (c.simulated ? `<p class="casebox__note">${c.note || 'The points are simulated, shaped like the real thing.'}</p>` : `<p class="casebox__note casebox__note--real">${c.note || 'Real measurements, not simulated.'}</p>`) + '</div>';
   };
   PAI.ui.realLine = function (text) { return text ? `<p class="realline"><b>In the real world.</b> ${text}</p>` : ''; };
 
