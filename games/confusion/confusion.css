@@ -334,13 +334,15 @@ details.next summary .i { transition: transform var(--d2) var(--ease); }
   .deck { display: none; }
   .stage { height: 100%; min-height: 0; align-self: stretch; }
   /* the verdict becomes a sheet above the hand */
-  .judge { position: fixed; left: var(--s2); right: var(--s2); bottom: 142px; max-height: 40dvh; overflow: auto; z-index: 30; box-shadow: 0 -20px 40px rgba(4, 13, 27, 0.7); }
+  .judge { position: fixed; left: var(--s2); right: var(--s2); bottom: 142px; max-height: 40dvh; overflow: auto; align-content: start; z-index: 30; box-shadow: 0 -20px 40px rgba(4, 13, 27, 0.7); }
   .judge__card { border-color: var(--line-4); background: var(--bp-900); }
+  .judge__next { position: sticky; bottom: var(--s2); justify-self: stretch; box-shadow: 0 0 0 var(--s2) var(--bp-900); }     /* always in reach, however long the verdict */
   .me { padding: var(--s1) 0 max(var(--s2), env(safe-area-inset-bottom)); }
   .me__meta { gap: var(--s4); }
   .hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .rcard { height: 82px; padding: 5px 6px 6px; grid-template-rows: auto 1fr; border-width: 2px; border-radius: 9px; }
   .rcard .mx { display: none; }
+  .rcard.is-played { transform: none; }     /* no room to lift: it would cover the score above */
   .rcard__word { font-size: 15px; }
   .rcard__word small { font-size: 9px; margin-bottom: 2px; }
   .rcard__key kbd { display: none; }

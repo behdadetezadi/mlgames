@@ -348,6 +348,7 @@
     const stakes = `<p class="stakes">On ${S.test.length} new ${lv.case.noun}: <b>${missed}</b> ${esc(nm(1))} missed, <b>${flagged}</b> ${esc(nm(0))} wrongly flagged as ${esc(nm(1))}.</p>`;
     if (success) { PAI.sfx.win(); const r = D.plane.getBoundingClientRect(); PAI.ui.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 50, speed: 9 }); banner(success ? 'Solved' : 'Not this time', `${leaves} leaves · ${pct(testAcc)} on test`, 'ok'); } else PAI.sfx.lose();
     sleep(success ? 1300 : 300).then(() => {
+      if (S.lv !== lv || !S.done) return;          // the player has already moved on
       PAI.ui.modal({
         title: success ? (stars === 3 ? 'Beautiful tree.' : 'Solved.') : 'Not this time.',
         html: `<div class="result">

@@ -655,8 +655,8 @@
     else if (k === 'enter' && !D.btnSubmit.hidden) submit();
     else if ((k === 'arrowup' || k === '+' || k === '=') && lv.levers.k && !lv.levers.k.fixed && document.activeElement !== D.kRange) { e.preventDefault(); setK(S.params.k + 1); commit(); }
     else if ((k === 'arrowdown' || k === '-') && lv.levers.k && !lv.levers.k.fixed && document.activeElement !== D.kRange) { e.preventDefault(); setK(S.params.k - 1); commit(); }
-    else if (k === 'v' && lv.levers.vote) { S.params.vote = S.params.vote === 'equal' ? 'inverse' : 'equal'; clearHintMarks(); commit(); }
-    else if (k === 's' && lv.levers.std) { S.params.std = !S.params.std; clearHintMarks(); commit(); }
+    else if (k === 'v' && lv.levers.vote) { S.params.vote = S.params.vote === 'equal' ? 'inverse' : 'equal'; clearHintMarks(); did('vote'); commit(); }
+    else if (k === 's' && lv.levers.std) { S.params.std = !S.params.std; clearHintMarks(); did('std'); commit(); }
   });
 
   const q = +PAI.params.get('level'), un = prog.unlocked();

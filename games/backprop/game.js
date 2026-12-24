@@ -298,8 +298,9 @@
   }
   async function solveAdvance() {
     if (!S.solving || !S.solveShown || S.busy) return;
-    S.solveShown = false; updateSolveUi();
-    await advance(stepNow(), S.runId);
+    S.solveShown = false;
+    const moving = advance(stepNow(), S.runId);     // marks the game busy straight away, so the button is not offered while a click would be lost
+    updateSolveUi(); await moving;
     updateSolveUi();
   }
   async function solveAuto() {

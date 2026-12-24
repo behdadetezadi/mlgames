@@ -29,6 +29,7 @@ async function launch() {
       const seen = { seenBrief: true, briefed: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, true])) };
       const keys = ['backprop', 'confusion', 'knn', 'branch', 'descent', 'flock', 'window', 'attend', 'reward', 'line'];
       const progress = opts.fresh ? {} : Object.fromEntries(keys.map(k => [k, seen]));
+      if (!opts.fresh) { progress.backprop = Object.assign({}, seen, { flags: { seenBrief: true } }); progress.confusion = { seenRules: true }; }
       const store = Object.assign({ 'pai.progress': progress, 'pai.mute': true }, opts.storage);
       await ctx.addInitScript(s => { if (sessionStorage.getItem('t')) return; sessionStorage.setItem('t', '1'); for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, store);
       const page = await ctx.newPage(); page.problems = [];

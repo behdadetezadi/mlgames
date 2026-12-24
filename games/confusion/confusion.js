@@ -212,7 +212,7 @@
     const prevCard = G.round && G.round.cardEl, prevWinner = G.round && G.round.winner;
     G.i++;
     const card = G.deck[G.i];
-    G.round = { card, events: [], locked: new Set(), winner: null, you: null, plans: [], i: G.i, cardEl: null };
+    G.round = { card, events: [], locked: new Set(), winner: null, you: null, plans: [], i: G.i, cardEl: null }; G.pending = null;
     paintHud();
     T.judge.innerHTML = '';
     clearSeatMarks();
@@ -404,7 +404,7 @@
   /* ------------------------------------------------------------ the end */
 
   async function endGame(run) {
-    if (run !== G.runId) return;
+    if (run !== G.runId || G.phase === 'over') return;
     G.phase = 'over';
     const last = G.round && G.round.cardEl; if (last) flyToPile(last, G.round.winner);
     await sleep(350); if (run !== G.runId) return;
@@ -553,6 +553,7 @@
   document.addEventListener('keydown', e => {
     if (app.dataset.screen !== 'table' || document.querySelector('.modal') || e.ctrlKey || e.metaKey || e.altKey || PAI.keyOwnedByControl(e)) return;
     if (e.key >= '1' && e.key <= '4') { e.preventDefault(); humanPlay(ORDER[+e.key - 1]); }
+    else if ((e.key === ' ' || e.key === 'Enter') && G.phase === 'resolved' && G.pending) { e.preventDefault(); G.pending(); }     // the last card: on to the results
     else if ((e.key === ' ' || e.key === 'Enter') && G.phase === 'wait-flip' && G.manual && G.pending) { e.preventDefault(); if (!$('.judge__next', T.judge)) flipNext(G.runId); else G.pending(); }
   });
 

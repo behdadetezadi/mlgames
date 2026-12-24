@@ -222,7 +222,7 @@
     doc.addEventListener('keydown', onKey, true);
     doc.body.append(root);
     const primary = card.querySelector('.btn--go') || card.querySelector('.modal__foot .btn') || card.querySelector('[data-x]');
-    if (primary) primary.focus();
+    if (primary) primary.focus({ preventScroll: true });      // a long dialog opens at its top
     return api;
   };
 

@@ -172,7 +172,7 @@
 .result { display: grid; gap: var(--s4); }
 .result .stars { font-size: 2.2rem; }
 .result__nums { display: flex; gap: var(--s5); flex-wrap: wrap; }
-.result__nums div { display: grid; gap: 4px; }
+.result__nums div { display: grid; gap: 7px; }
 .result__nums b { font: 600 2rem / 1 var(--font-mono); }
 .result__nums .c-train { color: var(--ok); } .result__nums .c-test { color: var(--clsB); }
 .curve { width: 100%; height: auto; border: 1px solid var(--line-2); border-radius: var(--r2); background: rgba(8, 26, 49, 0.6); }

@@ -142,7 +142,7 @@
 .result { display: grid; gap: var(--s4); }
 .result .stars { font-size: 2.2rem; }
 .result__nums { display: flex; gap: var(--s5); flex-wrap: wrap; }
-.result__nums div { display: grid; gap: 4px; }
+.result__nums div { display: grid; gap: 7px; }
 .result__nums b { font: 600 2rem / 1 var(--font-mono); }
 .result__nums .c-train { color: var(--clsA); } .result__nums .c-test { color: var(--clsB); }
 .curve { width: 100%; height: auto; border: 1px solid var(--line-2); border-radius: var(--r2); background: rgba(8, 26, 49, 0.6); }
@@ -199,7 +199,7 @@
 /* the gain card */
 .gainbox { display: grid; gap: 8px; padding: var(--s3) var(--s4); border: 1px solid var(--line-3); border-radius: var(--r2); background: var(--panel-2); }
 .gainbox__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.gainbox__num { display: grid; gap: 2px; }
+.gainbox__num { display: grid; gap: 5px; }
 .gainbox__num b { font: 700 1.9rem / 1 var(--font-mono); color: var(--ok); }
 .gainbox__v { font-size: var(--t-sm); font-weight: 700; color: var(--ok); text-align: right; }
 .gainbox--weak .gainbox__num b, .gainbox--weak .gainbox__v { color: var(--warn); }
