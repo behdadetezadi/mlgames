@@ -8,7 +8,9 @@ const clean = p => assert.deepEqual(p.problems, []);
 test('every level: loads clean, fits every size, and can be solved', async () => {
   await Promise.all([[1, 4, 7], [2, 5], [3, 6]].map(async ls => { for (const l of ls) {
     const p = await B.open(URL7(l)); assert.match(await p.locator('#levelLabel').innerText(), new RegExp(`${l}$`)); assert.deepEqual(await B.auditSizes(p), [], `level ${l}`);
-    for (const [width, height] of [[812, 375], [375, 812]]) { await p.setViewportSize({ width, height }); assert.ok(await p.evaluate(() => ['.side', '.side__scroll', '.toolbar', '#board'].every(s => { const n = document.querySelector(s); return n.scrollWidth <= n.clientWidth + 1; })), `level ${l}: a panel is wider than its box at ${width}`); }
+    /* the view redraws itself after a resize, so give it a moment; an overflow that lasts still fails, and says where */
+    const wide = () => p.evaluate(() => ['.side', '.side__scroll', '.toolbar', '#board'].filter(s => { const n = document.querySelector(s); return n.scrollWidth > n.clientWidth + 1; }).join(' '));
+    for (const [width, height] of [[812, 375], [375, 812]]) { await p.setViewportSize({ width, height }); let w = await wide(); for (let i = 0; w && i < 10; i++) { await p.waitForTimeout(200); w = await wide(); } assert.equal(w, '', `level ${l}: wider than its box at ${width}`); }
     await p.setViewportSize({ width: 1366, height: 768 });
     await p.evaluate(() => PAI_GAME.solve()); await p.waitForSelector('.modal .stars'); assert.equal(await stars(p), 3, `level ${l}`); assert.deepEqual(await B.audit(p), [], `level ${l} result`);
     assert.equal(await p.evaluate(i => JSON.parse(localStorage['pai.progress']).window.levels[i].stars, l), 3); clean(p); await p.context().close();

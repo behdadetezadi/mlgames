@@ -9,7 +9,7 @@
        scrolling or clipping ancestor is measured only where it is actually visible)
      - in Trace the Net, weight tags, callouts and nodes that collide or get cut by the frame
      - the main action sitting off screen
-   Open dialogs are compared only with themselves. */
+   Open dialogs are compared only with themselves. The level name that fades over the plot (.banner) is meant to cover it, so it is left out. */
 window.__audit = function () {
   const vw = innerWidth, vh = innerHeight, issues = [];
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'HTML', 'BODY', 'HEAD']);
@@ -55,7 +55,7 @@ window.__audit = function () {
 
   const boxes = [];
   document.querySelectorAll('body *').forEach(el => {
-    if (SKIP.has(el.tagName) || inSvg(el) || el.closest('.katex, .katex-mathml, math, .sr-only, [hidden]')) return;
+    if (SKIP.has(el.tagName) || inSvg(el) || el.closest('.katex, .katex-mathml, math, .sr-only, .banner, [hidden]')) return;
     const isCtl = ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'A'].includes(el.tagName);
     const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     if (!isCtl && !hasText) return;
