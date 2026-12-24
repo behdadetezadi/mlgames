@@ -1,0 +1,76 @@
+/* Find the Flock: only what the shared game.css does not have */
+
+/* the canvas fills the view and draws its figure centred inside itself, so it is never stretched */
+.plot { width: 100%; height: 100%; aspect-ratio: auto; max-height: none; cursor: crosshair; }
+.plot.is-grab { cursor: grab; } .plot.is-grabbing { cursor: grabbing; }
+
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.steps .btn { min-width: 0; padding: 0 var(--s3); }
+.toolbar .steps .btn--lg { height: 48px; }
+/* Hint and the main button share the last row; on the by-hand level Hint sits beside Lift all */
+.endrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); }
+.endrow .btn { min-width: 0; padding: 0 var(--s4); }
+.toolbar[data-mode="hand"] { grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); }
+.toolbar[data-mode="hand"] .steps { grid-column: 1 / -1; }
+.toolbar[data-mode="hand"] .endrow .btn { height: 32px; padding: 0 var(--s3); font-size: var(--t-xs); }
+/* where the curve or the strip is what the player steers by, it comes before the arithmetic */
+.side__scroll.fig-first .inspect { order: 2; }
+.inspect { min-height: 96px; }
+.lever__val--w { min-width: 5.4em; font-size: var(--t-sm); }
+.toolbar .seg button { min-width: 0; padding: 0 6px; }
+
+.fchips { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.fchip { display: flex; align-items: center; gap: 8px; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line-3); border-radius: var(--r2); background: transparent; color: var(--fg-3); font: 600 var(--t-xs) / 1.1 var(--font-ui); text-align: left; cursor: pointer; transition: border-color var(--d2), color var(--d2), background var(--d2); }
+.fchip::before { content: ""; flex: none; width: 12px; height: 12px; border: 1.5px solid var(--line-4); border-radius: 3px; }
+.fchip:hover { color: var(--fg); border-color: var(--line-4); }
+.fchip[aria-pressed="true"] { color: var(--fg); border-color: var(--live); background: var(--live-wash); }
+.fchip[aria-pressed="true"]::before { content: "✓"; display: grid; place-items: center; background: var(--live); border-color: var(--live); color: var(--bp-950); font: 800 10px / 1 var(--font-mono); }
+
+/* distances to the centres */
+.drows { display: grid; gap: 5px; }
+.drow { display: grid; grid-template-columns: 20px 5.6em minmax(0, 1fr) 4.6em; gap: var(--s2); align-items: center; font: 500 12px / 1.3 var(--font-mono); color: var(--fg-3); }
+.drow .mk { width: 18px; height: 18px; }
+.drow i { display: block; height: 6px; border-radius: 3px; background: var(--line-3); }
+.drow b { text-align: right; color: inherit; font-weight: 600; }
+.drow.is-near { color: var(--fg); } .drow.is-near i { background: var(--ok); } .drow.is-near b { color: var(--ok); }
+.inspect .sum { margin: 0; font: 500 12px / 1.5 var(--font-mono); color: var(--fg-2); overflow-wrap: anywhere; }
+.inspect .lead { margin: 0; color: var(--fg-2); line-height: 1.5; }
+.inspect h3 { font-size: var(--t-sm); font-weight: 700; }
+.mk { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; flex: none; }
+.swrow { display: flex; align-items: center; gap: var(--s3); font: 500 12px / 1.4 var(--font-mono); color: var(--fg-2); }
+.sw { width: 34px; height: 24px; flex: none; border: 1px solid var(--line-4); border-radius: 3px; }
+
+.sidefig { display: grid; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--line-2); }
+.sidefig:empty { display: none; }
+.sidefig p { margin: 0; font-size: var(--t-xs); line-height: 1.45; color: var(--fg-3); }
+.sidefig p.sum { font: 500 12px / 1.5 var(--font-mono); color: var(--fg-2); }
+.sidefig b { color: var(--fg); font-weight: 650; }
+.tug { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) 5em; gap: 6px var(--s3); align-items: center; font: 500 12px / 1.3 var(--font-mono); color: var(--fg-2); }
+.tug i { display: block; height: 10px; border-radius: 3px; min-width: 2px; background: var(--live); transition: width var(--d2) var(--ease); } .tug i.is-b { background: var(--warn); }
+.tug b { text-align: right; }
+
+.mtable { width: 100%; border-collapse: collapse; font: 500 12px / 1.3 var(--font-mono); color: var(--fg-2); }
+.mtable th, .mtable td { padding: 6px 4px; border-top: 1px solid var(--line-2); text-align: right; font-weight: 500; }
+.mtable th:first-child { text-align: left; } .mtable .mk { margin-right: 6px; }
+.mtable td.is-hit { color: var(--ok); font-weight: 700; }
+
+.result__nums div { gap: 10px; }
+.pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.pics figure { margin: 0; display: grid; gap: 6px; }
+.pics img { width: 100%; image-rendering: pixelated; border: 1px solid var(--line-3); border-radius: var(--r2); }
+
+@media (max-width: 760px), (max-aspect-ratio: 1 / 1) {
+  .toolbar .steps .btn--lg { height: 44px; }
+  .fchip { height: 32px; }
+  /* a phone shows only the step you are on, so the numbers and the figure stay in reach */
+  .todo li:not(.is-now) { display: none; }
+  .goal__head h2 { font-size: var(--t-xl); }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .toolbar { gap: 6px; }
+  .todo li:not(.is-now) { display: none; }
+  .goal__head h2 { font-size: var(--t-xl); }
+  .toolbar .steps .btn--lg, .toolbar .btn--lg, .toolbar .steps .btn { height: 38px; font-size: var(--t-xs); padding: 0 8px; }
+  .toolbar .seg button { height: 32px; font-size: var(--t-xs); }
+  .fchips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fchip { height: 28px; padding: 0 6px; }
+}

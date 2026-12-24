@@ -1,0 +1,11 @@
+Palmer Archipelago (Antarctica) penguin data, used in level 7 of Find the Flock (games/flock/penguins.js).
+
+Source:  palmerpenguins R package, https://github.com/allisonhorst/palmerpenguins
+         Horst AM, Hill AP, Gorman KB (2020). palmerpenguins: Palmer Archipelago (Antarctica) penguin data.
+         doi:10.5281/zenodo.3960218
+Original study: Gorman KB, Williams TD, Fraser WR (2014). Ecological sexual dimorphism and environmental variability
+         within a community of Antarctic penguins (genus Pygoscelis). PLoS ONE 9(3): e90081.
+Licence: CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes made here: the 2 birds without measurements were left out (342 of 344 remain), the rows were shuffled, and only the four
+body measurements and the species were kept.

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find the Flock · Practical AI</title>
+<meta name="description" content="Run k-means clustering by hand: drop the centres, assign and move until they settle, choose how many groups, rescue a bad start, fix the units, build a better feature, squeeze a picture and sort real penguins.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-find-the-flock.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/game.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 06 / 10</span>
+      <h1>Find the Flock</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnLevels" type="button"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg><span id="levelLabel">Level 1</span></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Briefing: k-means clustering" title="Briefing"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="plane" id="planeWrap" aria-label="Plot">
+      <canvas id="plane" class="plot" tabindex="0" role="application" aria-roledescription="plot" aria-label="Plot"></canvas>
+      <div class="plane__legend" id="legend" aria-hidden="true"></div>
+      <div class="banner" id="banner" aria-hidden="true"></div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Goal and controls">
+      <div class="side__scroll">
+        <header class="goal">
+          <div class="goal__head"><h2 id="lvName">By Hand</h2><span class="chip chip--live" id="lvConcept"></span></div>
+          <p class="goal__text" id="goalText"></p>
+          <ol class="todo" id="todo" aria-label="What to do"></ol>
+          <div class="status"><div class="stat" id="stat1"></div><div class="stat" id="stat2"></div></div>
+        </header>
+        <div class="inspect" id="inspect" aria-live="polite"></div>
+        <div class="sidefig" id="sidefig"></div>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="lever" data-for="k palette real">
+          <span class="lever__name">k <small id="kSmall">groups</small></span>
+          <div class="lever__ctl">
+            <button class="btn btn--icon btn--sm" id="kDown" type="button" aria-label="Fewer groups"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <input type="range" id="kRange" min="1" max="9" step="1" value="1" aria-label="Number of groups, k">
+            <button class="btn btn--icon btn--sm" id="kUp" type="button" aria-label="More groups"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <output class="num lever__val" id="kOut" for="kRange">1</output>
+          </div>
+        </div>
+        <div class="lever" data-for="scale">
+          <span class="lever__name">1 km <small>counts as</small></span>
+          <div class="lever__ctl">
+            <input type="range" id="wRange" min="0" max="100" step="0.5" value="0" aria-label="How many trips one kilometre counts as">
+            <output class="num lever__val lever__val--w" id="wOut" for="wRange">1 trip</output>
+          </div>
+        </div>
+        <div class="seg" data-for="scale" role="group" aria-label="Ready-made scales">
+          <button type="button" id="wKm">Kilometres</button><button type="button" id="wM">Metres</button><button type="button" id="wStd">Standardise</button>
+        </div>
+        <div class="fchips" data-for="shape real" id="chips" role="group" aria-label="Features used for the clustering"></div>
+        <div class="seg" data-for="real" role="radiogroup" aria-label="Scale">
+          <button type="button" role="radio" id="sRaw" aria-checked="true">As measured</button><button type="button" role="radio" id="sStd" aria-checked="false">Standardised</button>
+        </div>
+        <div class="steps" data-for="hand">
+          <button class="btn btn--lg" id="btnAssign" type="button" title="Every point joins its nearest centre (key A)"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Assign</button>
+          <button class="btn btn--lg" id="btnMove" type="button" title="Every centre moves to the average of its points (key M)"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg>Move</button>
+        </div>
+        <div class="steps" data-for="start">
+          <button class="btn" id="btnRandom" type="button" title="Start again from 8 random points (key R)"><svg class="i" aria-hidden="true"><use href="#i-shuffle"/></svg>Random start</button>
+          <button class="btn" id="btnSpread" type="button" title="Start again with k-means++ (key P)"><svg class="i" aria-hidden="true"><use href="#i-maximize"/></svg>Spread-out start</button>
+        </div>
+        <div class="toolbar__row" data-for="hand start palette">
+          <button class="btn btn--sm" id="btnReset" type="button" title="Start this level's plot over (key U)"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span id="resetLbl">Lift all</span></button>
+          <button class="btn btn--sm" id="btnOrig" type="button" data-for="palette" aria-pressed="false" title="Switch between the original and your version (key O)"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>Original</button>
+        </div>
+        <div class="endrow">
+          <button class="btn btn--lg" id="btnHint" type="button" title="Hint (key H)"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg>Hint</button>
+          <button class="btn btn--go btn--lg" id="btnSubmit" type="button" data-for="k start scale shape palette real"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="submitLbl">Check</span></button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="engine.js"></script>
+<script src="penguins.js"></script>
+<script src="levels.js"></script>
+<script src="briefing.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
