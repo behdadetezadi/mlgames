@@ -52,3 +52,14 @@ test('first visit: briefing with a working slider, then the case, on a phone, wi
   const p = await B.open('games/window/index.html', { fresh: true, motion: true, size: [375, 812], touch: true }); await p.waitForSelector('.brief'); await p.fill('#wdPos', '3'); assert.match(await p.innerText('.demo__msg'), /−21/);
   for (let i = 0; i < 5; i++) { await p.waitForTimeout(700); assert.deepEqual(await B.audit(p), [], `briefing page ${i + 1}`); await p.click('[data-next]'); } await p.waitForSelector('.modal .casebox'); await p.click('.modal .btn--go'); await p.evaluate(() => PAI_GAME.solve()); await p.waitForSelector('.modal .stars', { timeout: 12000 }); clean(p);
 });
+test('result texts agree with the rules: 110 of 120 reads 91%, one round is singular, and a filter that does not add up to 0 is not praised for it', async () => {
+  const p = await B.open(URL7(7)); await p.evaluate(() => { const S = PAI_GAME.S; S.kers = [[[2, -1, 2], [-2, 1, 2], [2, 2, 0]], [[0, 0, 2], [0, -1, 0], [-2, -1, -1]]]; S.model = WI_LV.digitModel(S.kers); }); assert.equal(await p.evaluate(() => Math.round(PAI_GAME.S.model.test().acc * 120)), 110);
+  await p.click('#btnSubmit'); assert.match(await p.innerText('#inspect'), /91% on hidden writers/); clean(p);
+  const q = await B.open(URL7(4)); await q.evaluate(async () => { for (let i = 0; i < 3; i++) { PAI_GAME.S.v = { ...WI_LEVELS[3].rounds[i].sol }; document.querySelector('#btnSubmit').click(); while (PAI_GAME.S.round === i) await new Promise(r => setTimeout(r, 20)); } });
+  for (let i = 0; i < 3; i++) { await q.click('#btnSubmit'); await q.waitForTimeout(80); } await q.waitForSelector('.modal'); assert.match(await q.innerText('.modal'), /0 slides left and 1 round to go/); clean(q);
+  const r = await B.open(URL7(2)); await r.evaluate(() => { PAI_GAME.S.kers = [[[-2, -1, 2], [-2, 1, 1], [-1, -1, 2]]]; document.querySelector('#btnSubmit').click(); }); await r.waitForSelector('.modal .stars'); assert.match(await r.innerText('.modal .learn'), /add up to −1, just close enough to 0/); clean(r);
+});
+test('the panel is not read aloud at every stop of the sliding window', async () => {
+  const p = await B.open(URL7(2), { motion: true }), live = () => p.getAttribute('#inspect', 'aria-live'); assert.equal(await live(), 'polite'); assert.equal(await p.getAttribute('.prods', 'aria-live'), 'off');
+  await p.click('#btnPlay'); assert.equal(await live(), 'off'); await p.click('#btnPlay'); assert.equal(await live(), 'polite'); await p.click('#btnPlay'); await p.waitForFunction(() => !PAI_GAME.S.playing); assert.equal(await live(), 'polite'); clean(p);
+});

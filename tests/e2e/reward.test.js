@@ -57,3 +57,27 @@ test('the first visit opens the briefing, whose slider works, then the case', as
   const p = await B.open('games/reward/index.html', { fresh: true }); await p.waitForSelector('.brief'); for (let i = 0; i < 3; i++) await p.click('[data-next]'); const a = await p.textContent('.demo__msg'); await p.fill('#gRange', '0.6'); assert.notEqual(await p.textContent('.demo__msg'), a); assert.deepEqual(await B.auditSizes(p), []);
   await p.click('[data-next]'); await p.click('[data-next]'); assert.match(await title(p), /First Steps/); assert.deepEqual(p.problems, []);
 });
+test('level 6: watching again counts the points of the reward it was trained on, not of the new settings', async () => {
+  const p = await B.open(url(6)); await p.click('#btnSubmit'); await idle(p); const a = await p.textContent('#stat1'); for (let i = 0; i < 4; i++) await p.click('[aria-label="More for pick up"]');
+  await p.click('#btnReplay'); await idle(p); assert.equal(await p.textContent('#stat1'), a); assert.deepEqual(p.problems, []);
+});
+
+test('level 6: a robot that is paid for every move is not told that nothing gives it a reason to park', async () => {
+  const p = await B.open(url(6)); await p.evaluate(() => { const c = (n, k) => { for (let i = 0; i < k; i++) document.querySelector(`[aria-label="${n}"]`).click(); }; c('More for pick up', 4); c('Less for put down', 5); c('More for each move', 1); c('More for park', 3); });
+  await p.click('#btnSubmit'); await idle(p); assert.match(await p.textContent('#inspect'), /never parks.*going home would end the income/); assert.deepEqual(p.problems, []);
+});
+
+test('level 3: watching again keeps the battery, so the robot does not reach the far parcel after all', async () => {
+  const p = await B.open(url(3)); await p.fill('#levers input', '0.95'); await p.click('#btnSubmit'); await idle(p); assert.match(await p.textContent('#inspect'), /Too patient/);
+  await p.click('#btnReplay'); await idle(p); assert.match(await p.textContent('.toasts'), /battery is flat/); assert.equal(await p.evaluate(() => window.PAI_GAME.S.env.isEnd(window.PAI_GAME.S.at)), false); assert.deepEqual(p.problems, []);
+});
+
+test('level 5: arrow keys choose the rule, and a plan that leads nowhere is not given a length', async () => {
+  const p = await B.open(url(5)); await p.focus('[data-v="q"]'); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => document.activeElement.dataset.v + window.PAI_GAME.S.v.rule), 'sarsasarsa');
+  for (let i = 0; i < 3; i++) { await p.click('#btnSubmit'); await idle(p); } assert.equal(await title(p), 'Not this time.'); assert.match(await p.textContent('.result__nums'), /no clear path/); assert.deepEqual(p.problems, []);
+});
+
+test('asking for the same hint again costs nothing, and the chart can be read on a phone', async () => {
+  const p = await B.open(url(1), { size: [375, 812] }); for (const k of WAY) await p.keyboard.press(k); for (let i = 0; i < 4; i++) await p.click('#btnHint'); assert.equal(await p.evaluate(() => window.PAI_GAME.S.hints), 1);
+  const px = await p.evaluate(() => { const n = document.querySelector('.ch-a'); return parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().a; }); assert.ok(px >= 9, `${px} px`); assert.deepEqual(p.problems, []);
+});

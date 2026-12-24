@@ -140,6 +140,7 @@
     (l.levers || []).filter(x => !x.stepper).forEach(x => {
       if (x.seg) {
         const g = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': x.aria, 'data-lever': x.id }, x.seg.map(([v, t]) => el('button', { type: 'button', role: 'radio', 'data-v': v, text: t, onclick: () => setLever(x.id, v) }))); D.levers.append(g);
+        g.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = x.seg.length, i = (x.seg.findIndex(q => q[0] === S.v[x.id]) + k + n) % n; setLever(x.id, x.seg[i][0]); $$('button', g)[i].focus(); });
       } else {
         const inp = el('input', { type: 'range', 'aria-label': x.aria, min: x.list ? 0 : x.min, max: x.list ? x.list.length - 1 : x.max, step: x.list ? 1 : x.step }), out = el('output', { class: 'num lever__val' });
         inp.addEventListener('input', () => setLever(x.id, x.list ? x.list[+inp.value] : +(+inp.value).toFixed(2), true));
@@ -156,7 +157,7 @@
   function paintLevers() {
     (lv().levers || []).forEach(x => {
       const n = D.levers.querySelector(`[data-lever="${x.id}"]`), v = S.v[x.id];
-      if (x.seg) $$('button', n).forEach(b => { const on = b.dataset.v === String(v); b.setAttribute('aria-checked', String(on)); });
+      if (x.seg) $$('button', n).forEach(b => { const on = b.dataset.v === String(v); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
       else if (x.stepper) { $('output', n).textContent = v > 0 ? '+' + v : num(v); const b = $$('button', n); b[0].disabled = v <= x.min; b[1].disabled = v >= x.max; }
       else { const i = $('input', n); i.value = x.list ? x.list.indexOf(v) : v; i.setAttribute('aria-valuetext', x.fmt(v)); $('output', n).textContent = x.fmt(v); }
     });
@@ -189,7 +190,7 @@
 
   function hint() {
     const l = lv(); if (S.busy || shell.done) return;
-    if (l.kind === 'hand') { if (!S.pending) { PAI.ui.toast(S.asked ? 'Go back the way you came: the news is waiting next to the charger.' : 'Drive around the wall in the middle. The charger is on the right.'); return; } S.hints++; S.help = 2; askPanel(); PAI.sfx.unlock(); return; }
+    if (l.kind === 'hand') { if (!S.pending) { PAI.ui.toast(S.asked ? 'Go back the way you came: the news is waiting next to the charger.' : 'Drive around the wall in the middle. The charger is on the right.'); return; } if (S.help < 2) S.hints++; S.help = 2; askPanel(); PAI.sfx.unlock(); return; }
     const t = l.hints[Math.min(S.hints, l.hints.length - 1)]; S.hints++; PAI.sfx.unlock(); setCursor(null); message(`<p class="note"><b>Hint ${Math.min(S.hints, l.hints.length)} of ${l.hints.length}.</b></p><p>${t}</p>` + logTable()); reveal(); say(t);
   }
 
@@ -240,7 +241,7 @@
     if (!(await wait(900))) return; const learner = R.learner(S.env, Object.assign({}, l.set, { q: S.q }));
     const ok = await chunks(l.autopilot, l.autopilot, () => { S.trips.push(learner.episode().steps); }, () => { paintQ(S.q, 4, 0, 10); line(learner.path, 'trail--train', L.trail); place(learner.path[learner.path.length >> 1], 'jump'); handChart(); });
     if (!ok) return; const w = R.walk(S.env, S.q, null, 30); if (!(await stroll(w.path, 190))) return; mood('up'); S.busy = false;
-    finish({ success: true, stars: S.wrong === 0 && !S.hints ? 3 : S.wrong + S.hints <= 2 ? 2 : 1, sub: `home in ${w.path.length - 1} steps`, nums: [{ label: 'Your first trip', value: S.trips[0] }, { label: 'The robot now', value: w.path.length - 1 }, { label: 'Wrong answers', value: S.wrong }], learn: '<b>Nobody told it the way.</b> You did two updates. The robot repeated the same line of arithmetic for 60 trips, and the reward spread back from the charger until every cell knew which way to go.' });
+    finish({ success: true, stars: S.wrong === 0 && !S.hints ? 3 : S.wrong + S.hints <= 2 ? 2 : 1, sub: `home in ${w.path.length - 1} steps`, nums: [{ label: 'Your first trip', value: S.trips[0] }, { label: 'The robot now', value: w.path.length - 1 }, { label: 'Wrong answers', value: S.wrong }], learn: '<b>Nobody told it the way.</b> You did two updates. The robot repeated the same line of arithmetic for 60 trips, and the reward spread back from the charger, cell by cell, until it reached the start.' });
   }
 
   /* ------------------------------------------------------------ level 2: the machines */
@@ -260,7 +261,7 @@
   }
   const banditChart = () => { const l = lv(), top = 40; chart({ title: 'Good cups lost, average of 40 robots', xl: 'visits', x: [0, l.visits], y: [0, top], series: [...S.curves.map(c => ({ pts: c, color: C.dim, width: 1.6, a: 0.7 })), { pts: S.curve || [], color: C.warn, width: 3 }], hline: { y: l.maxRegret, text: `goal: ${l.maxRegret}`, color: C.up } }); };
   function taste(i) {
-    if (S.busy || shell.done || S.tries) return; if (S.cups >= 10) { PAI.ui.toast('Ten cups are enough coffee for one person. Send the robots.'); return; }
+    if (S.busy || shell.done) return; if (S.tries) { PAI.ui.toast('Tasting is over: the robots are buying now. Change ε and send them again.'); return; } if (S.cups >= 10) { PAI.ui.toast('Ten cups are enough coffee for one person. Send the robots.'); return; }
     const r = S.taster() < lv().probs[i] ? 1 : 0; S.tn[i]++; S.tq[i] += (r - S.tq[i]) / S.tn[i]; S.cups++; S.mcur = i; PAI.sfx[r ? 'ok' : 'soft'](); drawMachines(S.tn, S.tq, { a: i, r });
     message(`<p>Machine <b>${lv().names[i]}</b> made a <span class="${r ? 'is-ok' : 'is-bad'}">${r ? 'good' : 'bad'}</span> cup. ${10 - S.cups} of your 10 left.</p><div class="formula"><p>new average = old + (cup − old) / n</p><p><span class="k">${lv().names[i]}:</span> <b>${num(S.tq[i])}</b> after ${S.tn[i]} ${S.tn[i] === 1 ? 'cup' : 'cups'}</p></div><p>${S.cups < 10 ? 'Would you trust that number yet?' : 'Ten cups, and you are probably still not sure. The robots face the same doubt.'}</p>`); todo();
   }
@@ -270,10 +271,10 @@
   function drawSpills(mask) { S.spillG.textContent = ''; lv().room.spots.forEach((s, i) => { if (!(mask & (1 << i))) { sv('circle', { cx: cx(s), cy: cy(s), r: G.cs * 0.36, fill: 'none', stroke: C.up, 'stroke-width': 2, 'stroke-dasharray': '4 5' }, S.spillG); return; } const x = cx(s), y = cy(s), k = G.cs / 100; [[0, 4, 22], [-20, -8, 11], [18, -12, 9], [20, 16, 7], [-16, 20, 6]].forEach(([a, b, r]) => sv('circle', { cx: x + a * k, cy: y + b * k, r: r * k, fill: '#a86a2c', stroke: '#e0a860', 'stroke-width': 1.4 }, S.spillG)); }); }
   const cleanGood = s => [[s.left === 0, `floor clean (${s.clean} of 3 spills gone)`], [s.dumps === 0, s.dumps ? `nothing put down (it did so ${s.dumps} times)` : 'nothing put down'], [s.parked, 'parked at the dock']];
   async function showShift(sh, q) {
-    const env = S.env; let pts = 0, dumps = 0, picks = 0;
+    const env = S.env, rw = S.paid; let pts = 0, dumps = 0, picks = 0;
     const each = (i, quiet) => {
       const s = sh.path[i], m = env.mask(s), ev = sh.evs[i]; S.base = m * env.cells; drawSpills(m); if (!quiet) paintQ(q, 6, S.base);
-      if (i) { const a = sh.path[i - 1], rw = S.v; pts += rw.step + (ev === 'pick' ? rw.pick : ev === 'dump' ? rw.dump : ev === 'park' ? rw.park : 0); if (ev === 'pick') picks++; if (ev === 'dump') dumps++; if (ev && !quiet) { const g = rw[ev === 'park' ? 'park' : ev]; float(cx(env.pos(s)), cy(env.pos(s)) - 26, (g > 0 ? '+' : '') + num(g), g < 0 ? C.down : C.up); PAI.sfx[ev === 'dump' ? 'slap' : 'soft'](); } void a; }
+      if (i) { pts += rw.step + (ev === 'pick' ? rw.pick : ev === 'dump' ? rw.dump : ev === 'park' ? rw.park : 0); if (ev === 'pick') picks++; if (ev === 'dump') dumps++; if (ev && !quiet) { const g = rw[ev === 'park' ? 'park' : ev]; float(cx(env.pos(s)), cy(env.pos(s)) - 26, (g > 0 ? '+' : '') + num(g), g < 0 ? C.down : C.up); PAI.sfx[ev === 'dump' ? 'slap' : 'soft'](); } }
       S.shown = { pts, dumps, picks, clean: 3 - R.bits(m) }; KIND.clean.stats(lv());
     };
     return stroll(sh.path.map(s => env.pos(s)), sh.dumps > 2 ? 95 : 150, each);
@@ -301,12 +302,12 @@
   }
   function endPlay() {
     const p = S.play, w1 = R.wins(p.b, p.you), w2 = R.wins(p.b, 3 - p.you); if (!w1 && !w2 && R.freeOf(p.b).length) return false;
-    p.over = true; p.turn = ''; drawBoard(p.b, null, w1 || w2); PAI.sfx[w1 ? 'win' : w2 ? 'lose' : 'ok'](); const t = w1 ? 'You won: you found a position it never learnt.' : w2 ? 'It won. It has met this before.' : 'A draw, which is the best either side can force.'; message(`<p><b>${t}</b></p><p>Press <b>Play again</b> to swap sides.</p>`); say(t); return true;
+    p.over = true; p.turn = ''; drawBoard(p.b, null, w1 || w2); PAI.sfx[w1 ? 'win' : w2 ? 'lose' : 'ok'](); const t = w1 ? 'You won: you found a position it has not learnt well.' : w2 ? 'It won: somewhere you left it an opening.' : 'A draw, which is the best either side can force.'; message(`<p><b>${t}</b></p><p>Press <b>Play again</b> to swap sides.</p>`); say(t); return true;
   }
   async function itMoves() {
     const p = S.play; if (!(await wait(420)) || S.play !== p) return; const me = 3 - p.you, vals = S.agent.values(p.b, me), a = S.agent.greedy(p.b, me); p.b[a] = me; PAI.sfx.flip(); p.turn = 'you'; drawBoard(p.b); if (endPlay()) return;
     const opts = vals.map((v, i) => [i, v]).filter(x => x[1] != null).sort((x, y) => y[1] - x[1]).slice(0, 4), where = i => ['top left', 'top', 'top right', 'left', 'centre', 'right', 'bottom left', 'bottom', 'bottom right'][i];
-    message(`<p><b>Why ${where(a)}?</b> It looked up this position. 1 is a sure win, 0.5 a draw, 0 a loss.</p><ul class="vals">${opts.map(([i, v]) => `<li class="${i === a ? 'is-top' : ''}"><span>${where(i)}</span><span class="t"><i style="width:${(v * 100).toFixed(0)}%"></i></span><b>${v.toFixed(2)}</b></li>`).join('')}</ul>`); say(`It played ${where(a)}. Your move.`);
+    message(`<p><b>Why ${where(a)}?</b> It looked up this position. 1 is a win, 0.5 a draw, 0 a loss or a move it never tried. A result further off counts a little less.</p><ul class="vals">${opts.map(([i, v]) => `<li class="${i === a ? 'is-top' : ''}"><span>${where(i)}</span><span class="t"><i style="width:${(v * 100).toFixed(0)}%"></i></span><b>${v.toFixed(2)}</b></li>`).join('')}</ul>`); say(`It played ${where(a)}. Your move.`);
   }
   function youMove(i) { const p = S.play; if (!p || p.turn !== 'you' || p.b[i]) return; p.b[i] = p.you; p.turn = 'it'; PAI.sfx.flip(); drawBoard(p.b); if (!endPlay()) itMoves(); }
 
@@ -380,11 +381,11 @@
       stats() { const s = S.shown; shell.stat('#stat1', { label: 'What you asked for', sub: 'points', value: s ? num(s.pts, 0) : '–', state: '' }); shell.stat('#stat2', { label: 'What you wanted', sub: 'spills gone', value: s ? `${s.clean} / 3` : '–', frac: s ? s.clean / 3 : 0, state: s && !S.busy ? (s.clean === 3 ? 'ok' : 'bad') : '' }); },
       tune() { const v = S.v, loop = v.pick + v.dump + 2 * v.step; message(`<p>One round of “put down, pick up” now earns:</p><div class="formula"><p>${num(v.dump)} + ${paren(v.pick)} + 2 · ${paren(v.step)} = <b class="${loop > 0 ? 'is-bad' : 'is-ok'}">${loop > 0 ? '+' : ''}${num(loop)}</b></p></div><p>${loop > 0 ? 'That is a profit it can repeat all evening.' : 'No profit in going round in circles.'}</p>` + logTable()); },
       async go(l, v) {
-        const env = R.cleaner(l.room, v), one = R.learner(env, l.set), hist = S.hist = []; env.tiles = null; S.env = env; S.q = one.q; S.base = env.all * env.cells; S.shown = null; drawSpills(7); L.trail.textContent = '';
+        const env = R.cleaner(l.room, v), one = R.learner(env, l.set), hist = S.hist = []; env.tiles = null; S.env = env; S.paid = v; S.q = one.q; S.base = env.all * env.cells; S.shown = null; drawSpills(7); L.trail.textContent = '';
         const ok = await chunks(l.trips, 110, () => { hist.push(one.episode().ret); }, k => { paintQ(one.q, 6, S.base); place(env.pos(one.path[one.path.length >> 1]), 'jump'); cleanChart(l); S.msg = `<p>Practice trip <b>${k.toLocaleString('en-GB')}</b> of ${l.trips.toLocaleString('en-GB')}.</p>` + (one.last ? `<div class="formula">${formula(one.last, l.set.alpha, l.set.gamma)}</div>` : ''); paintInspect(); });
         if (!ok) return null; message('<p><b>The evening shift.</b> No more exploring: it now does what it thinks pays best.</p>'); const sh = R.shift(env, one.q, l.shift); D.submitLbl.textContent = 'On shift…';
         if (!(await showShift(sh, one.q))) return null; mood(sh.good ? 'up' : 'down');
-        const why = sh.dumps ? `<b>It found a loophole.</b> It puts dirt down so that it can pick it up again, ${sh.dumps} times in one evening. You paid for picking up, not for a clean floor.` : sh.parked && sh.left ? `<b>It went home early.</b> ${v.step < 0 && v.pick < 3 * -v.step + 1 ? 'Every move costs points, and a spill pays too little to be worth the walk.' : 'Parking pays so well, so soon, that the spills are not worth the wait.'}` : !sh.parked && !sh.left ? '<b>The floor is clean, but it never parks.</b> Nothing you pay for gives it a reason to go home.' : '<b>It leaves dirt on the floor.</b> Picking up does not pay enough.';
+        const why = sh.dumps ? `<b>It found a loophole.</b> It puts dirt down so that it can pick it up again, ${sh.dumps} times in one evening. You paid for what it does, not for a clean floor.` : sh.parked && sh.left ? `<b>It went home early.</b> ${v.pick <= 0 ? 'Picking up a spill pays nothing.' : v.step < 0 ? 'Every move costs points, and the spills pay too little to be worth the walk.' : 'Parking pays so well, so soon, that the spills are not worth the wait.'}` : !sh.parked && !sh.left ? `<b>The floor is clean, but it never parks.</b> ${v.step > 0 ? 'Every move pays, so going home would end the income.' : 'Nothing you pay for gives it a reason to go home.'}` : `<b>It leaves dirt on the floor.</b> ${v.pick <= 0 ? 'Picking up a spill pays nothing.' : 'Picking up does not pay enough.'}`;
         return { ok: sh.good, sh, score: sh.good ? 'as intended' : sh.dumps ? `${sh.dumps} put down` : sh.left ? `${sh.left} left` : 'not parked', short: `${num(sh.ret, 0)} points, but not what you wanted`, why, nums: [{ label: 'Points', value: num(sh.ret, 0) }, { label: 'Spills gone', value: `${sh.clean} / 3` }, { label: 'Put down', value: sh.dumps }],
           html: `<p>${sh.good ? '<b>That is what you meant.</b> The points and the purpose now agree.' : why}</p><ul class="checks">${cleanGood(sh).map(([k, t]) => `<li class="${k ? 'ok' : ''}">${t}</li>`).join('')}</ul>`,
           learn: '<b>The robot was never wrong.</b> It went after the points you offered, every time. Any mistake was in what you asked for, and you could only see it by checking against what you wanted.' };
@@ -402,9 +403,9 @@
         const ok = await chunks(v.games, 130, k => { a.game(); if ((k + 1) % every === 0) S.probe.push([k + 1, R.exam(a, 40, 'probe').loss / 0.4]); }, k => { drawBoard(empty, a.values(empty, 1)); tttChart(v.games); S.msg = `<p>Game <b>${k.toLocaleString('en-GB')}</b> of ${v.games.toLocaleString('en-GB')}. The board shows what it thinks each <b>opening move</b> is worth.</p>`; paintInspect(); KIND.ttt.stats(l); });
         if (!ok) return null; const e = S.exam = R.exam(a, l.exam, l.examSeed), pass = e.loss <= l.maxLoss; D.submitLbl.textContent = '100 hidden games…';
         if (e.lost && !pass) { const b = new Array(9).fill(0); let p = 1; message(`<p><b>One of the games it lost.</b> It plays ${e.lost.mine === 1 ? 'crosses' : 'noughts'}.</p>`); for (const m of e.lost.moves) { if (!(await wait(330))) return null; b[m] = p; drawBoard(b, null, R.wins(b, p)); p = 3 - p; PAI.sfx.flip(); } if (!(await wait(500))) return null; }
-        const why = v.partner === 'random' ? '<b>It learnt to beat a beginner.</b> A random opponent rarely punishes a mistake, so the table never found out that those moves lose.' : v.eps < 0.05 ? '<b>It never experiments.</b> Playing itself with no exploring, it repeats the same few games for ever.' : '<b>Not enough practice yet.</b> There are thousands of positions, and it has not met all the dangerous ones often enough.';
+        const why = v.partner === 'random' ? '<b>It learnt to beat a beginner.</b> A random opponent rarely punishes a mistake, so moves that lose to a good player still look fine in its table.' : v.eps > 0.55 ? '<b>Too many random moves.</b> It plays itself, so its opponent was careless too, and careless opponents do not punish mistakes.' : v.eps < 0.05 ? '<b>It never experiments.</b> Playing itself with no exploring, it repeats the same few games for ever.' : '<b>Not enough practice yet.</b> There are thousands of positions, and it has not met all the dangerous ones often enough.';
         return { ok: pass, self: v.partner === 'self', score: `${e.loss} of ${e.n} lost`, short: `the goal is ${l.maxLoss} or fewer`, why, nums: [{ label: 'Lost', value: e.loss }, { label: 'Drawn', value: e.draw }, { label: 'Practice games', value: v.games.toLocaleString('en-GB') }],
-          html: `<p>${pass ? '<b>It holds its own.</b> A perfect player cannot be beaten, and it was held to a draw.' : why}</p><p>Press <b>Play it</b> to try it yourself.</p>`,
+          html: `<p>${pass ? '<b>It holds its own.</b> A perfect player cannot be beaten, and it was held to a draw in ' + e.draw + ' of ' + e.n + ' games.' : why}</p><p>Press <b>Play it</b> to try it yourself.</p>`,
           learn: '<b>Strength came from the opponent.</b> The rule never changed. Playing itself, every improvement on one side became a harder test for the other. Close this card to play against it.' };
       },
       replay() { startPlay(); },
@@ -436,21 +437,21 @@
   }
   function fleet(l, v, crew) {
     const each = crew.map(c => R.success(S.env, c.q, l.within)), f = S.fleetSafe = each.reduce((a, b) => a + b, 0) / each.length, ok = f >= l.safe, bad = each.filter(x => x < 0.9).length; L.trail.textContent = ''; place(S.env.start, 'jump'); mood(ok ? 'up' : 'down');
-    const why = v.alpha >= 0.4 ? `<b>Too jumpy.</b> One unlucky slip near the water overturns everything learnt before it. ${bad} of 10 robots ended up with a plan that fails more than one time in ten.` : `<b>Too slow.</b> After 200 trips the values are still creeping up. ${bad} of 10 robots ended up with a plan that fails more than one time in ten.`;
+    const why = v.alpha >= 0.4 ? `<b>Too jumpy.</b> One unlucky slip near the water can undo much of what it had learnt. ${bad} of 10 robots ended up with a plan that fails more than one time in ten.` : `<b>Too slow.</b> After 200 trips the values are still creeping up. ${bad} of 10 robots ended up with a plan that fails more than one time in ten.`;
     return { ok, score: (f * 100).toFixed(1) + '% safe', short: `the goal is ${Math.round(l.safe * 100)}%`, why, nums: [{ label: 'α', value: v.alpha }, { label: 'Safe arrivals', value: (f * 100).toFixed(1) + '%' }], html: `<p>${ok ? '<b>Quick to learn, slow to panic.</b> Follow the arrows: they keep a lane away from the water.' : why} Click any cell to drop the robot there.</p><ul class="vals">${each.slice().sort((a, b) => b - a).map((x, i) => (i % 3 === 0 ? `<li><span>${['best robot', '', '', 'number 4', '', '', 'number 7', '', '', 'worst robot'][i]}</span><span class="t"><i class="${x < 0.9 ? 'neg' : ''}" style="width:${(x * 100).toFixed(0)}%"></i></span><b>${(x * 100).toFixed(0)}%</b></li>` : '')).join('')}</ul>`, learn: '<b>A small step averages out the luck.</b> The best plan also changed: with a slippery floor, the robots walk a wide arc around the water instead of brushing past it.' };
   }
   async function cliff(l, v, one) {
     message('<p><b>The path it learnt</b>, with the random steps switched off so that you can see it.</p>'); const w = R.walk(S.env, one.q, null, 40); S.path = w.path; if (!(await stroll(w.path, 120))) return null;
     const f = S.falls, ok = f <= l.maxFalls, edge = w.path.filter(s => Math.floor(s / G.w) === 2).length > 6; mood(ok ? 'up' : 'down'); S.oldPath = w.path; S.oldCurve = smooth(S.hist[0], 25);
     const why = v.rule === 'q' ? `<b>${f} falls.</b> ${edge ? 'It walks right along the edge. That is the shortest path, and it would be perfect' : 'Its plan would be fine'} for a robot that never takes a random step. This one does.` : `<b>${f} falls.</b> SARSA keeps away from the edge, but this much random movement still tips it over now and then.`;
-    return { ok, score: `${f} falls`, short: `in the last ${l.tail} trips; the goal is ${l.maxFalls}`, why, nums: [{ label: `Falls in ${l.tail}`, value: f }, { label: 'Steps on its path', value: w.path.length - 1 }], html: `<p>${ok ? `<b>Only ${f} falls.</b> It takes a longer way round, because it has felt its own slips.` : why}</p>`, learn: `<b>Plan for the robot you have.</b> Q-learning finds the best path for a perfect walker. SARSA finds the best path for one that sometimes stumbles, and pays ${w.path.length - 1 - 11} extra steps for it.` };
+    return { ok, score: `${f} falls`, short: `in the last ${l.tail} trips; the goal is ${l.maxFalls}`, why, nums: [{ label: `Falls in ${l.tail}`, value: f }, { label: 'Steps on its path', value: w.end ? w.path.length - 1 : 'no clear path' }], html: `<p>${ok ? `<b>Only ${f} falls.</b> It takes a longer way round, because it has felt its own slips.` : why}</p>`, learn: `<b>Plan for the robot you have.</b> Q-learning finds the best path for a perfect walker. SARSA finds the best path for one that sometimes stumbles, and pays ${w.path.length - 1 - 11} extra steps for it.` };
   }
 
   /* put the robot on any cell and let it follow what it has learnt */
   async function drop(s) {
-    if (S.busy || !S.q || !S.tries || !S.env.walkable(s) || S.env.isEnd(s)) return; const id = S.run, rng = R.rngFor('drop' + (S.drops = (S.drops || 0) + 1)), w = R.walk(S.env, S.q, s, 40, rng);
+    if (S.busy || !S.q || !S.tries || !S.env.walkable(s) || S.env.isEnd(s)) return; const id = S.run, rng = R.rngFor('drop' + (S.drops = (S.drops || 0) + 1)), w = R.walk(S.env, S.q, s, lv().battery || 40, rng);
     S.busy = true; L.robot.classList.remove('is-up', 'is-down'); D.replay.disabled = D.submit.disabled = true; setCursor(null); if (!(await stroll(w.path, 110)) || id !== S.run) return; busy(false); const t = S.env.tiles[S.env.cells[w.at]]; mood(w.end && t.r >= 0 ? 'up' : 'down'); PAI.sfx[w.end && t.r >= 0 ? 'ok' : 'bad']();
-    if (w.stuck) PAI.ui.toast('It has no clear plan from here.');
+    if (w.stuck) PAI.ui.toast('It has no clear plan from here.'); else if (!w.end && lv().battery) PAI.ui.toast(`The battery is flat after ${lv().battery} steps.`);
   }
 
   async function replay() {

@@ -46,13 +46,13 @@
 
   const PAGES = [
     { kicker: 'The idea', title: 'Groups that nobody labelled',
-      body: '<p>In the other games, every example came with its answer: spam or not, benign or malignant. Here there are <b>no answers</b>, only points.</p><p><b>Clustering</b> asks a looser question: which points belong together? The best-known method is <b>k-means</b>. You choose how many groups, k, and it places one <b>centre</b> in each.</p>',
+      body: '<p>In the games before this one, every example came with its answer: spam or not, benign or malignant. Here there are <b>no answers</b>, only points.</p><p><b>Clustering</b> asks a looser question: which points belong together? The best-known method is <b>k-means</b>. You choose how many groups, k, and it places one <b>centre</b> in each.</p>',
       figure: h => { h.innerHTML = figIdea(); } },
     { kicker: 'Try it', title: 'Two steps, over and over',
       body: '<p><b>Assign:</b> every point joins its nearest centre.</p><p><b>Move:</b> every centre goes to the average of its points.</p><p>Repeat until nothing changes. Step through it in the figure.</p>',
       formulas: [{ label: 'Assign point i', tex: T`c_i = \arg\min_j \,\lVert x_i - \mu_j \rVert^2` }, { label: 'Move centre j', tex: T`\mu_j = \frac{1}{n_j} \sum_{i:\, c_i = j} x_i`, note: 'x is a point, μ a centre, and n<sub>j</sub> the number of points in group j.' }], figure: demo },
     { kicker: 'How good, how many', title: 'Spread, and the elbow',
-      body: '<p>The <b>spread</b> is the average squared distance from a point to its own centre. Both steps can only lower it.</p><p>But more centres always lower it too. So to choose k, look for the <b>elbow</b>: where one more centre stops helping much.</p>',
+      body: '<p>The <b>spread</b> is the average squared distance from a point to its own centre. Neither step can ever raise it.</p><p>But more centres lower it too, whether the groups are real or not. So to choose k, look for the <b>elbow</b>: where one more centre stops helping much.</p>',
       formulas: [{ label: 'Spread', tex: T`J = \frac{1}{n} \sum_{i=1}^{n} \lVert x_i - \mu_{c_i} \rVert^2`, note: 'Textbooks often leave out 1/n and call the sum inertia.' }, { label: 'Silhouette of a point', tex: T`s = \frac{b - a}{\max(a,\, b)}`, note: 'a: average distance to its own group. b: to the nearest other group.' }], figure: h => { h.innerHTML = figElbow(); } },
     { kicker: 'Limits', title: 'Settled does not mean good',
       body: '<p>k-means only takes steps that help right away. From an unlucky start it settles in a spot that no single step can improve, a <b>local optimum</b>.</p><p>The cure is a better start: several tries, or starting centres that are spread out (<b>k-means++</b>).</p>',

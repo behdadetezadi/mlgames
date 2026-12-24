@@ -17,6 +17,7 @@
   const vec = v => `(${v.map(x => nn(x)).join(', ')})`;
   const ord = n => n + (['', 'st', 'nd', 'rd'][n] || 'th');            // sentences here have fewer than 21 words
   const say = t => { D.live.textContent = t; };
+  const sayWorst = () => say(`Worst of the three: ${pcd(Math.min(...S.lv.check(S.st).p.slice(0, 3)))}`);
   const topOf = p => p.indexOf(Math.max(...p));
 
   /* ------------------------------------------------------------ the sentence on a line, with arcs */
@@ -159,7 +160,7 @@
     },
     type(raw) {
       const r = PAI.expr.evaluate(raw), lv = S.lv, c = lv.cand[S.cand], want = A.dot(this.cur().q, c.key);
-      if (!r.ok) { S.msg = 'Type a number, or a sum such as 2*3 + 1*1.'; PAI.sfx.soft(); render(); return; }
+      if (!r.ok) { S.msg = 'Type a number, or a sum such as 2*3 + 1*1.'; PAI.sfx.soft(); render(); say(S.msg); return; }
       if (Math.abs(r.value - want) > 1e-6) { const q = this.cur().q; this.slip(`Not ${nn(r.value)}. ${nn(q[0])} × ${nn(c.key[0])} is ${nn(q[0] * c.key[0])}, and ${nn(q[1])} × ${nn(c.key[1])} is ${nn(q[1] * c.key[1])}. Add them.`); return; }
       S.msg = ''; S.st.typed[S.round][S.cand] = want; PAI.sfx.ok(); say(`${c.word} scores ${want}`);
       const next = S.st.typed[S.round].findIndex(v => v == null); if (next >= 0) S.cand = next;
@@ -178,7 +179,7 @@
     slip(msg) {
       S.slips++; S.msg = msg; PAI.sfx.bad();
       if (S.slips > S.lv.slips) { S.done = true; refresh(); lose(`More than ${S.lv.slips} slips. The recipe is always the same: first times first, second times second, add.`); return; }
-      refresh(); const f = $('#ans'); if (f) { f.focus({ preventScroll: true }); f.classList.add('is-shaking'); }
+      refresh(); say(msg); const f = $('#ans'); if (f) { f.focus({ preventScroll: true }); f.classList.add('is-shaking'); }
     },
     hint() { if (this.complete()) return 'The query and the winning key point the same way. Which score is highest?'; const q = this.cur().q, c = S.lv.cand[S.cand]; return `${nn(q[0])} × ${nn(c.key[0])} = ${nn(q[0] * c.key[0])} and ${nn(q[1])} × ${nn(c.key[1])} = ${nn(q[1] * c.key[1])}. Add the two.`; },
     stars: () => (S.slips + S.hints === 0 ? 3 : S.slips + S.hints <= 2 ? 2 : 1),
@@ -225,7 +226,7 @@
       onSeg(D.tools, v => { S.round = +v; S.msg = ''; PAI.sfx.tick(); refresh(); const b = $(`.seg [data-v="${v}"]`, D.tools); if (b) b.focus(); });
       const inp = $('#div'); inp.disabled = S.done;
       inp.addEventListener('input', () => { const was = this.known(S.round) && this.judge(S.round).ok; S.st.div[S.round] = +inp.value; $('output', D.tools).textContent = nn(+inp.value); S.msg = ''; const now = this.known(S.round) && this.judge(S.round).ok; if (now && !was) PAI.sfx.ok(); else PAI.sfx.type(); render(); });
-      inp.addEventListener('change', () => { const had = document.activeElement === inp; this.tools(); if (had) $('#div').focus(); });
+      inp.addEventListener('change', () => { const had = document.activeElement === inp; this.tools(); if (had) $('#div').focus(); if (this.known(S.round)) { const p = this.judge(S.round).p; say(S.lv.want.map(i => `${S.lv.words[i]} ${pcd(p[i])}`).join(', ')); } });
     },
     ready() { const bad = [0, 1].filter(i => !this.judge(i).ok); return bad.length ? `First get d = ${S.lv.rounds[bad[0]].d} right: both words above 22%, the rest at most 25%.` : null; },
     onFail() { S.round = 2; const j = this.judge(2); S.msg = `Blind test at d = 100 with divisor ${nn(S.st.div[2])}: ${j.rest > S.lv.rest ? 'too even, the other words drown them out' : 'too sharp, one word takes nearly everything'}. Compare d with the divisor that worked: 4 → 2, 16 → 4, 100 → ?`; },
@@ -268,8 +269,8 @@
       const order = s.keys.map((_, i) => i).sort((a, b) => sh[b] - sh[a]).slice(0, 3);
       D.inspect.innerHTML = (S.msg ? `<p class="is-bad">${S.msg}</p>` : '') + `<p class="mathline"><span class="cq">query ${vec(q)}</span></p>` + order.map(i => { const k = s.keys[i]; return `<p class="mathline">${esc(s.words[i])} <span class="ck">${vec(k)}</span>: score ${nn(A.dot(q, k), 1)} → <b>${pc(sh[i])}</b></p>`; }).join('') + '<p class="gloss">Scores are divided by √2 here, because d = 2.</p>';
     },
-    move(q) { const r = Math.hypot(q[0], q[1]), R = S.lv.reach, k = r > R ? R / r : 1, was = S.lv.check(S.st).shown; S.st.q = q.map(v => +(v * k).toFixed(2)); S.msg = ''; S.ghost = null; const now = S.lv.check(S.st).shown; if (now && !was) { PAI.sfx.ok(); say('All three sentences pass. Test it.'); } render(); },
-    pointer(p) { this.move(this.P.world(p.x, p.y)); },
+    move(q) { const r = Math.hypot(q[0], q[1]), R = S.lv.reach, k = r > R ? R / r : 1, was = S.lv.check(S.st).shown; S.st.q = q.map(v => +(v * k).toFixed(2)); S.msg = ''; S.ghost = null; const now = S.lv.check(S.st).shown; if (now && !was) { PAI.sfx.ok(); say('All three sentences pass. Test it.'); } render(); if (!now) sayWorst(); },
+    pointer(p, first) { if (first) this.off = p.y < 215; if (!this.off) this.move(this.P.world(p.x, p.y)); },      // a press on the sentence above the plane is not an aim
     key(e) { const d = e.shiftKey ? 0.5 : 0.1, v = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }[e.key]; if (!v) return false; this.move([S.st.q[0] + v[0], S.st.q[1] + v[1]]); PAI.sfx.type(); return true; },
     ready: () => (S.lv.check(S.st).shown ? null : 'First get all three sentences to 65%.'),
     onFail() { const c = S.lv.check(S.st), k = c.p.findIndex(v => v < S.lv.need); S.focus = k; S.msg = `Hidden sentence: “${S.lv.sentences[k].words[S.lv.sentences[k].t]}” only gets ${pcd(c.p[k])}. Aim at every plural noun, not just the ones you saw, and use the length of the arrow.`; },
@@ -320,7 +321,7 @@
       const L = S.lv.slider, was = S.lv.check(S.st).shown; while (d < -180) d += 360; while (d > 175) d -= 360;
       S.st.s = clamp(s, L.s.min, L.s.max); S.st.d = Math.round(d / 5) * 5; S.msg = ''; S.ghost = null;
       $('#ls').value = S.st.s; $('#ld').value = S.st.d; const o = $$('output', D.tools); o[0].textContent = nn(S.st.s); o[1].textContent = nn(S.st.d) + '°';
-      if (S.lv.check(S.st).shown && !was) { PAI.sfx.ok(); say('All three sentences pass. Test it.'); } render();
+      const now = S.lv.check(S.st).shown; if (now && !was) { PAI.sfx.ok(); say('All three sentences pass. Test it.'); } render(); if (!now) sayWorst();
     },
     pointer(p) { const x = p.x - 320, y = 428 - p.y; if (Math.hypot(x, y) < 14 || p.y < 215) return; const s = S.lv.sentences[S.focus]; this.move(S.st.s, Math.atan2(x, y) * 180 / Math.PI - s.from * 45); },
     key(e) { const v = { ArrowLeft: [0, -5], ArrowRight: [0, 5], ArrowUp: [0.25, 0], ArrowDown: [-0.25, 0] }[e.key]; if (!v) return false; const m = e.shiftKey ? 4 : 1; this.move(S.st.s + v[0] * m, S.st.d + v[1] * m); PAI.sfx.type(); return true; },
@@ -418,14 +419,14 @@
       const st = S.st, found = r.shares.map((p, i) => (p > 0.2 ? `“${w[i]}” (${ord(i)} word)` : null)).filter(Boolean);
       D.inspect.innerHTML = (S.msg ? `<p class="is-bad">${S.msg}</p>` : '') + `<p>The last word, <b class="cq">${esc(w[last])}</b>, asks: “${r.ask == null ? '<i>its note is smeared, so it asks nothing</i>' : `which ${st.key === 'word' ? 'word is' : 'note says'} <b>${esc(r.ask)}</b>?`}”</p><p>Head 2 finds: ${found.length ? found.join(' and ') : '<b>nothing clear</b>, so it spreads out over everything'}.</p><p class="say">It copies the ${st.value === 'word' ? 'word' : 'note'}: <b>${top && top.p > 0.2 ? esc(top.word) : 'a blur'}</b>.${ok ? '' : ` We want <b>${esc(t.next)}</b>.`}</p>`;
     },
-    wire(k, v) { if (S.done || S.st[k] === v) return; const was = S.lv.check(S.st).shown; S.st[k] = v; S.moves++; S.msg = ''; const now = S.lv.check(S.st).shown; PAI.sfx[now && !was ? 'hole' : 'slap'](); if (now && !was) shell.banner('It copies', 'both texts continue correctly', 'ok'); render(); this.tools(); const b = $(`.opt[data-w="${k}"][data-v="${v}"]`, D.panel); if (b) b.focus({ preventScroll: true }); },
+    wire(k, v) { if (S.done || S.st[k] === v) return; const was = S.lv.check(S.st).shown; S.st[k] = v; S.moves++; S.msg = ''; const now = S.lv.check(S.st).shown; PAI.sfx[now && !was ? 'hole' : 'slap'](); if (now && !was) shell.banner('It copies', 'both texts continue correctly', 'ok'); render(); this.tools(); say($('.say', D.inspect).textContent); const b = $(`.opt[data-w="${k}"][data-v="${v}"]`, D.panel); if (b) b.focus({ preventScroll: true }); },
     tools() { const lv = S.lv; D.tools.innerHTML = seg('Which text', lv.texts.map((t, i) => ({ v: i, on: i === S.focus, off: t.hidden && !S.revealed, html: t.hidden && !S.revealed ? 'hidden' : esc(`${t.words[t.words.length - 1]} → ${t.next}`) + (lv.run(i, S.st).p(t.next) >= lv.need ? ' <span class="ok">✓</span>' : '') }))); onSeg(D.tools, v => { S.focus = +v; PAI.sfx.tick(); refresh(); $(`.seg [data-v="${v}"]`, D.tools).focus(); }); },
     ready: () => (S.lv.check(S.st).shown ? null : 'First make both visible texts continue correctly.'),
     onOk() { S.focus = 2; }, onFail() { S.focus = 2; S.msg = 'It fails on the invented words.'; },
     next() { cycle(S.lv.texts.length); this.tools(); },
     hint: () => 'You want to land on “Quill”, and what is special about Quill is the word before it. So let head 1 write that on the note, and let head 2 search the notes.',
     stars: () => 3 - (S.hints ? 1 : 0) - (S.moves > 12 || S.tests > 1 ? 1 : 0),
-    learn: () => '<b>Two simple heads, one clever trick.</b> Head 1 noted the word before. Head 2 looked for “my word” among the notes and landed one place later. It works on invented words, because it learned a pattern, not a vocabulary.',
+    learn: () => '<b>Two simple heads, one clever trick.</b> Head 1 noted the word before. Head 2 looked for “my word” among the notes and landed one place later. It works on invented words, because it follows a pattern, not a vocabulary.',
     nums: () => [{ label: 'zib mok tarn →', value: 'olu' }, { label: 'Switches flipped', value: S.moves }],
   };
 

@@ -364,6 +364,18 @@
     return { close: finish };
   };
 
+  /* the arrow keys choose inside a group of radio buttons, as they do in any other program (a group with its own handler keeps it) */
+  doc.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const r = d && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.closest && e.target.closest('[role=radio]'), g = r && r.closest('[role=radiogroup]');
+    if (!g || g.onkeydown) return;
+    e.preventDefault(); e.stopPropagation();
+    const radios = () => PAI.$$('[role=radio]', g).filter(b => !b.disabled && b.offsetParent), all = radios(), to = all.indexOf(r) + d, k = (to + all.length) % all.length;
+    if (all.length < 2) return;
+    all[k].focus(); all[k].click();
+    if (!all[k].isConnected && radios()[k]) radios()[k].focus();      // some games redraw the group on every choice
+  }, true);
+
   /* generic wiring of the shared top bar controls */
   PAI.init = function (opts) {
     opts = opts || {};

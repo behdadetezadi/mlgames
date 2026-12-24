@@ -1,7 +1,7 @@
 /* PRACTICAL AI shell: the parts every level-based game repeats, in one place. Needs core.js and cases.js first.
    Used by games 05 to 10 (the first four games carry their own copies).
 
-   const shell = PAI.shell({ key, title, levels, brief: { pages, doneLabel }, onLoad(lv, idx), keys: { h: fn }, onSubmit });
+   const shell = PAI.shell({ key, title, levels, brief: { pages, doneLabel }, onLoad(lv, idx), keys: { h: fn }, onResult() });
    shell.start();
 
    The page supplies the standard ids: #btnLevels #levelLabel #lvName #lvConcept #goalText #todo #banner. All but the first
@@ -95,6 +95,7 @@
       sleep(PAI.reduced ? 50 : r.success ? 1300 : 300).then(async () => {
         while (g === gen && api.busy()) await sleep(200);      // the level list or the briefing is open: wait until it closes
         if (g !== gen) return;
+        if (o.onResult) o.onResult();
         ui.modal({
           title: r.title || (r.success ? (stars === 3 ? 'Three stars.' : 'Solved.') : 'Not this time.'),
           html: `<div class="result">${r.success ? `<div>${ui.starsHtml(stars)}</div>` : `<p>${r.lost || ''}</p>`}` +

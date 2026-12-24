@@ -67,3 +67,14 @@ test('the first visit opens the briefing, its demo settles, and the story follow
   const p = await B.open(URL, { fresh: true }); await p.waitForSelector('.brief'); await p.click('[data-next]'); for (let i = 0; i < 20 && await p.isEnabled('[data-step]'); i++) await p.click('[data-step]');
   assert.match(await p.textContent('.demo__msg'), /Settled/); for (let i = 0; i < 4; i++) { assert.deepEqual(await B.auditSizes(p, [[1366, 768], [375, 812], [812, 375]]), []); await p.click('[data-next]'); } await p.waitForSelector('.modal .casebox'); clean(p);
 });
+test('the keys A and M belong to level 1 and do nothing elsewhere', async () => {
+  for (let l = 2; l <= 7; l++) { const p = await B.open(at(l)), L = await p.evaluate(() => JSON.stringify(PAI_GAME.S.L)); await p.keyboard.press('a'); await p.keyboard.press('m'); assert.equal(await p.evaluate(() => JSON.stringify(PAI_GAME.S.L)), L); clean(p); }
+});
+test('a hint does not send a good centre away', async () => {
+  const p = await B.open(at(1)); for (const c of [[1.2, 4.8], [2.6, 4.6], [1.8, 1.2], [4.8, 2]]) await p.mouse.click(...await spot(p, ...c)); await p.keyboard.press('h'); assert.match(await p.textContent('#inspect'), /good enough/); assert.equal(await p.evaluate(() => PAI_GAME.S.mark), null);
+  const q = await B.open(at(3)); await q.evaluate(() => { PAI_GAME.S.hints = 0; }); await q.keyboard.press('h'); assert.match(await q.textContent('#inspect'), /Drag one of the pair over/); clean(p); clean(q);
+});
+test('on a phone the verdict on an answer is on the screen; arrow keys change the scale', async () => {
+  const p = await B.open(at(7), { size: [375, 812] }); for (const l of [2, 4, 5, 6, 7]) { await p.evaluate(i => PAI_GAME.shell.load(i, true), l - 1); await p.click('#btnSubmit'); assert.ok(await p.evaluate(() => document.querySelector('.side__scroll').getBoundingClientRect().bottom - document.querySelector('#inspect').getBoundingClientRect().top) >= 60, `level ${l}`); }
+  await p.focus('#sRaw'); await p.keyboard.press('ArrowRight'); assert.deepEqual(await p.evaluate(() => [document.activeElement.id, PAI_GAME.S.std]), ['sStd', true]); clean(p);
+});

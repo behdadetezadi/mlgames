@@ -401,9 +401,8 @@
     const best = k === 'one' || k === 'groups' ? lv.best(ctx) : k === 'cost' ? S.bills.every(b => b.v <= b.min * 1.05) : k === 'roc' ? S.firstTry && isTraced('A') && isTraced('B') : k === 'shift' ? Math.abs(S.guess - pts(S.truth)) <= 15 : k === 'clash' ? S.kept.flag && S.kept.err : S.firstTry;
     return { best, n: clamp((best ? 3 : 2) - (S.hints > 1 ? 1 : 0), 1, 3) };
   }
-  /* the shared dialog focuses its main button, which scrolls a long result to the end: start at the stars instead */
-  const fromTheTop = n => { const r = $('.modal .result'); if (r) { r.closest('.modal__card').scrollTop = 0; if (S.done) { S.ended = true; paintControls(); } } else if (n < 60) setTimeout(() => fromTheTop(n + 1), 50); };
-  const endState = () => { fromTheTop(0); S.done = true; S.note = ''; paint(true); paintControls(); };
+  const resultOpen = () => { S.ended = true; paintControls(); };      // from here on the main button offers the level again
+  const endState = () => { S.done = true; S.note = ''; paint(true); paintControls(); };
   function win(j) {
     const bits = resultBits(j), s = starsFor(); endState();
     shell.finish(Object.assign({ success: true, stars: s.n, burstAt: D.svg, sub: '' }, bits, { extra: (bits.extra || '') + (s.n < 3 ? `<p class="starnote">Third star: ${S.lv.star}${S.hints > 1 ? ', with one hint at most' : ''}.</p>` : '') }));
@@ -419,7 +418,7 @@
     D.levers.dataset.k = ''; D.seg.dataset.k = ''; build(true); paintControls();
   }
 
-  const shell = PAI.shell({
+  const shell = PAI.shell({ onResult: resultOpen,
     key: 'line', title: 'Draw the Line', levels: LEVELS, brief: Object.assign({ doneLabel: 'Draw the line' }, window.LN_BRIEF), onLoad,
     /* a key that is held down must not spend hints or tries */
     keys: { h: e => e.repeat || hint(), p: drawPairs, m: () => setModel(S.model === 'A' ? 'B' : 'A'), l: () => setLinked(!S.linked), 1: () => focusLine(0), 2: () => focusLine(1), Enter: e => e.repeat || submit() },

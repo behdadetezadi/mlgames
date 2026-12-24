@@ -95,3 +95,9 @@ test('level 6: the loopholes are real', () => {
   const s = v => judge(by(6), v).shift; assert.ok(s({ pick: 1, dump: 0, step: 0, park: 0 }).dumps > 5); const early = s({ pick: 1, dump: -5, step: -3, park: 10 }); assert.ok(early.parked && early.left > 0); const wander = s({ pick: 3, dump: -5, step: 0, park: 0 }); assert.ok(!wander.left && !wander.parked);
 });
 test('level 7: more games against a beginner is not enough, nor is self-play without exploring', () => { assert.equal(judge(by(7), { partner: 'random', games: 40000, eps: 0.3 }).ok, false); assert.equal(judge(by(7), { partner: 'self', games: 40000, eps: 0 }).ok, false); });
+test('level 6: the robot learns what really pays best, so a sound reward is not failed for want of practice (checked by value iteration)', () => {
+  const l = by(6), exact = e => { const q = new Float64Array(e.n * 6); for (let k = 0, d = 1; k < 3000 && d > 1e-9; k++) { d = 0; for (let s = 0; s < e.n; s++) if (!e.isEnd(s)) for (let a = 0; a < 6; a++) { const t = e.step(s, a), v = t.r + l.set.gamma * (t.end ? 0 : R.maxQ(q, t.s2, 6)); d = Math.max(d, Math.abs(v - q[s * 6 + a])); q[s * 6 + a] = v; } } return q; };
+  for (const [pick, dump, step, park] of [[5, -5, 0, 10], [10, -10, -1, 10], [3, -3, 0, 4], [5, -5, -1, 5], [5, -5, 1, 3], [1, 0, 0, 0], [5, -5, 0, 3]]) {
+    const v = { pick, dump, step, park }, e = R.cleaner(l.room, v), a = judge(l, v).shift, b = R.shift(e, exact(e), l.shift); assert.deepEqual([a.good, a.dumps > 0, a.parked, a.left], [b.good, b.dumps > 0, b.parked, b.left], JSON.stringify(v));
+  }
+});

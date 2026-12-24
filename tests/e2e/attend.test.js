@@ -74,3 +74,16 @@ test('with motion on: the hint, the shortcuts and the level list', async () => {
   const p = await B.open(URL + 3, { motion: true }); await p.keyboard.press('h'); assert.match(await p.textContent('#inspect .note'), /plural/); await p.keyboard.press('n'); assert.equal(await p.getAttribute('.sent[data-k="1"]', 'aria-pressed'), 'true');
   await p.keyboard.press('r'); await p.click('#btnLevels'); assert.equal(await p.locator('.lv').count(), 7); await p.click('.lv[data-i="4"]'); assert.match(await p.textContent('#lvName'), /No Peeking/); clean(p);
 });
+
+test('level 3: a press on the sentence does not move the arrow', async () => {
+  const p = await B.open(URL + 3), q = () => p.evaluate(() => PAI_GAME.S.st.q.join()), was = await q(); await p.mouse.click(...await at(p, 200, 158)); assert.equal(await q(), was);
+  await p.mouse.click(...await at(p, 400, 300)); assert.notEqual(await q(), was); clean(p);
+});
+
+test('results are announced: a slip, the aim, the divisor and the wiring', async () => {
+  const live = p => p.textContent('#live');
+  const a = await B.open(URL + 1); await a.fill('#ans', '4'); await a.press('#ans', 'Enter'); assert.match(await live(a), /Not 4/); clean(a);
+  const b = await B.open(URL + 3); await b.focus('#view'); await b.keyboard.press('ArrowRight'); assert.match(await live(b), /Worst of the three: \d+%/); clean(b);
+  const c = await B.open(URL + 2); await c.focus('#div'); await c.keyboard.press('ArrowRight'); assert.match(await live(c), /film \d+%, not \d+%/); clean(c);
+  const d = await B.open(URL + 6); await d.click('[data-w="key"][data-v="note"]'); assert.match(await live(d), /It copies the word: .+ We want Quill/); clean(d);
+});

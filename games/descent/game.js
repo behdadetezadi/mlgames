@@ -212,8 +212,8 @@
     const lv = S.lv;
     if (lv.id === 1) return `Each step crosses <b>${Math.round(S.set.lr * 100)}%</b> of the distance to the bottom here${S.set.lr > 1 ? ', so it lands on the other side' : ''}.`;
     if (lv.id === 2) { const d = S.pos[0] - 6; return Math.abs(d) < 0.05 ? 'At the bottom the slope is zero, so the ball stays put.' : `Curvature = slope ÷ distance to the bottom = ${num(P().g(S.pos)[0], 1)} ÷ ${neg(+d.toFixed(2))} = <b>${num(P().g(S.pos)[0] / d, 1)}</b>. Too fast means η above 2 ÷ curvature.`; }
-    if (lv.id === 3) return 'The gradient points straight uphill, at a right angle to the ring you stand on. The step goes the other way.';
-    if (lv.scaling) { const p = P(); return `This valley curves by <b>${num(p.sharp, 1)}</b> in its steepest direction and <b>${num(p.flat, 1)}</b> in its flattest: ${p.sharp / p.flat > 20 ? '<b>a canyon</b>' : p.sharp / p.flat > 5 ? '<b>a long valley</b>' : '<b>a round bowl</b>'}, ${Math.round(p.sharp / p.flat).toLocaleString('en-GB')} to 1. Above η = 2 ÷ ${num(p.sharp, 1)} = <b>${num(2 / p.sharp)}</b> it blows up.`; }
+    if (lv.id === 3) return 'The gradient points straight uphill, at a right angle to the ring you stand on. The step goes the other way. The loss is half the average squared error.';
+    if (lv.scaling) { const p = P(); return `This valley curves by <b>${num(p.sharp, 1)}</b> in its steepest direction and <b>${num(p.flat, 1)}</b> in its flattest: ${p.sharp / p.flat > 16 ? '<b>a canyon</b>' : p.sharp / p.flat > 5 ? '<b>a long valley</b>' : '<b>a round bowl</b>'}, ${Math.round(p.sharp / p.flat).toLocaleString('en-GB')} to 1. Above η = 2 ÷ ${num(p.sharp, 1)} = <b>${num(2 / p.sharp)}</b> it blows up.`; }
     if (lv.id === 5) return S.set.beta ? `With β = ${S.set.beta} the ball keeps ${Math.round(S.set.beta * 100)}% of its last move. On a steady slope that adds up to steps ${Math.round(1 / (1 - S.set.beta))} times longer.` : 'Without momentum the ball stops wherever the slope is zero, deepest or not.';
     if (lv.id === 6) return `One step reads <b>${S.set.batch}</b> of the 240 readings, so 1,200 readings buy <b>${A.stepsFor(lv, S.set)}</b> steps.`;
     return '';
@@ -318,7 +318,7 @@
       const t0 = performance.now(), arc = curve() ? 22 + Math.abs(pb[0] - pa[0]) * 0.18 : 0;
       await new Promise(res => (function f(now) { if (tok !== S.rolling) return res(); const k = clamp((now - t0) / ms, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; drawBall([pa[0] + (pb[0] - pa[0]) * e, pa[1] + (pb[1] - pa[1]) * e - arc * 4 * e * (1 - e) * 0.6]); if (k < 1) requestAnimationFrame(f); else res(); })(t0));
     }
-    S.pos = b.w.slice();
+    if (tok === S.rolling) S.pos = b.w.slice();      // the level may have changed while the ball was in the air
   }
 
   async function step() {
@@ -434,7 +434,7 @@
     2: ['Drag the ball anywhere. The slope is always 5 times the distance to the bottom, so the curvature is <b>5</b> and the limit is 2 ÷ 5 = 0.4.', 'The best step is 1 ÷ curvature: <b>η = 0.2</b>.'],
     3: ['By hand: tilt the line until the orange error sticks are short on both ends, then slide it up or down.', 'For the roll, go for big but safe steps: <b>η = 0.5</b>.'],
     4: ['In raw units the canyon is about 18 times steeper one way than the other. Press <b>Standardised</b>.', 'Standardised curvatures are close to 1, so <b>η = 0.5 to 1</b> works.'],
-    5: ['Plain descent always stops in the first hollow. Set <b>momentum β to 0.9</b>.', 'Use <b>β = 0.9</b> with <b>η = 0.2</b>.'],
+    5: ['From this start, plain descent stops in the first hollow. Set <b>momentum β to 0.9</b>.', 'Use <b>β = 0.9</b> with <b>η = 0.2</b>.'],
     6: ['Read <b>8</b> per step: that buys 150 steps. Then switch on <b>Decay to zero</b>.', 'With 8 per step and decay you can start boldly: <b>η = 0.8</b>.'],
     7: ['Standardise first. Then ask which feature tells you something that weight does not.', 'Weight and <b>model year</b>, standardised, <b>η = 0.5</b>.'],
   };

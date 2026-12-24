@@ -149,7 +149,7 @@
   .toolbar .btn--lg { height: 46px; }
   .todo li:not(.is-now) { display: none; }     /* one step at a time, so the numbers stay in view */
   .lever { grid-template-columns: 4.2rem minmax(0, 1fr); }
-  .lever__name small { display: none; }
+  .lever__name small { font-size: 9px; line-height: 1.15; letter-spacing: 0; white-space: normal; }
 }
 /* A phone on its side */
 @media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {

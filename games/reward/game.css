@@ -111,3 +111,8 @@
   .dpad .btn { height: 40px; }
 }
 @media (max-width: 400px) { .steppers { gap: var(--s2); } .stepper__c { grid-template-columns: 26px 2em 26px; } }
+/* the plot is drawn at about half size on a phone, so its text is made larger there */
+@media (max-width: 760px), (max-aspect-ratio: 1 / 1), (max-height: 480px) {
+  .ch-t { font-size: 20px; } .ch-a, .ch-n { font-size: 18px; } .start-t { font-size: 15px; } .tri-t { font-size: 20px; } .arrow-t { font-size: 18px; } .sq-v { font-size: 24px; }
+  .mach__v { font-size: 22px; } .mach__s { font-size: 18px; }
+}

@@ -23,7 +23,7 @@
       id: 2, name: 'Three Machines', concept: 'explore or exploit', kind: 'bandit', tries: 3, par: 2,
       case: { title: 'Where is the good coffee?', simulated: true, note: 'The machines are simulated.',
         story: 'Your office has three coffee machines. Each one makes a good cup some of the time, and nobody knows how often. A robot fetches 200 cups. Every cup teaches it something, and every bad cup is a colleague let down.',
-        real: 'Websites face this every day: show the headline that has done best so far, or try a new one? Yahoo tested this kind of method, called a bandit, on its front-page news in work published in 2010.' },
+        real: 'Websites face this every day: show the headline that has done best so far, or try a new one? Yahoo tested this kind of method, called a bandit, on records of its front-page news, in work published in 2010.' },
       lesson: ['<b>Exploit</b>: use the machine that looks best so far. <b>Explore</b>: try one at random, because the best-looking one may only have been lucky.', 'ε is the share of visits spent exploring. At 0% the robot falls for the first machine that treats it well. At 100% it never uses what it knows.', '<b>Regret</b> counts the good cups lost compared with always using the best machine. One robot can be lucky, so 40 robots try your setting and we take the average.'],
       goalHtml: 'Choose ε so that 40 robots lose <b>at most 13 good cups</b> each, on average, over 200 visits.',
       probs: [0.45, 0.8, 0.6], names: ['A', 'B', 'C'], visits: 200, fleet: 40, maxRegret: 13, seed: 'coffee-',
@@ -34,7 +34,7 @@
       id: 3, name: 'Near or Far', concept: 'the discount γ', kind: 'grid', tries: 3, par: 2,
       case: { title: 'Which parcel is worth the trip?', simulated: true, note: 'The world is simulated.',
         story: 'Three parcels, three rewards: 4 next door, 10 across the hall, 40 at the far end of the building. The robot learns in a simulator, with endless power and a new starting place every trip. The real robot has a battery that lasts <b>9 steps</b>, and the robot does not know that. You do.',
-        real: 'Every reinforcement-learning system has this dial. The 2015 Atari player used γ = 0.99, which makes it look roughly 100 steps ahead (1 / (1 − γ)). Too short a view is greedy, and too long a view is slow to learn and may plan for a future that never comes.' },
+        real: 'Nearly every reinforcement-learning system has this dial. The 2015 Atari player used γ = 0.99, which makes it look roughly 100 steps ahead (1 / (1 − γ)). Too short a view is greedy, and too long a view is slow to learn and may plan for a future that never comes.' },
       lesson: ['A reward that is <i>k</i> steps later counts for γ<sup><i>k</i></sup> as much. <b>γ</b> (gamma), the discount, says how patient the robot is.', 'With a small γ only the next step or two matters. With γ close to 1 the robot will walk a long way for a big reward.', 'Here the battery makes the biggest prize a trap. Find the patience that fits the job.'],
       goalHtml: 'Pick γ so that the real robot, with <b>9 steps of battery</b>, brings back the parcel worth <b>10</b>.',
       rows: ['.A#....#', '..#.##..', '.S....#.', '##.##.#.', 'B..####.', '...####C'],
@@ -49,7 +49,7 @@
       case: { title: 'Ice on the quay', simulated: true, note: 'The world is simulated.',
         story: 'It froze overnight. Three moves in ten slide sideways, and in the middle of the quay is open water. A good decision can still end badly and a bad one can get lucky, so a single trip says very little.',
         real: 'Real robots have slipping wheels and noisy sensors, so no single trial can be trusted. The proof that Q-learning finds the best plan needs α to shrink over time, slowly enough to keep learning and fast enough for the luck to average out.' },
-      lesson: ['When the world is random, the same move gives different results. The Q-value should settle on the <b>average</b>.', '<b>α</b> is how much one result counts. At α = 1 the robot believes only the last thing that happened. At α = 0.01 it has hardly learnt anything after 200 trips.', 'The robot gets 200 practice trips. Ten robots with different luck use your setting, and we work out how often each would arrive safely.'],
+      lesson: ['When the world is random, the same move gives different results. The Q-value should settle on the <b>average</b>.', '<b>α</b> is how much one result counts. At α = 1 the robot believes only the last thing that happened. At α = 0.01 its numbers have hardly moved after 200 trips.', 'The robot gets 200 practice trips. Ten robots with different luck use your setting, and we work out how often each would arrive safely.'],
       goalHtml: 'Choose α so that ten robots, after <b>200 trips</b> each, would arrive safely <b>98%</b> of the time.',
       rows: ['.......', '.......', 'S.WWW.G', '.......', '.......'],
       world: { tiles: { G: { r: 10, end: true, icon: 'flag' }, W: { r: -10, end: true, icon: 'water' } }, slip: 0.3 },
@@ -59,7 +59,7 @@
     },
     {
       id: 5, name: 'The Cliff', concept: 'learning from what you do', kind: 'grid', tries: 3, par: 2,
-      case: { title: 'A path along the edge', simulated: true, note: 'The world is simulated. It is a well-known teaching example from Sutton and Barto’s textbook.',
+      case: { title: 'A path along the edge', simulated: true, note: 'The world is simulated. It is adapted from a well-known example in Sutton and Barto’s textbook. Here a fall ends the trip.',
         story: 'The quickest way to the depot runs along a loading dock with a long drop. The site keeps changing, so the robot must <b>never stop exploring</b>: at least one move in ten stays random, even at work.',
         real: 'This is the difference between “the best plan if nothing goes wrong” and “the best plan for how I really behave”. It matters wherever a system learns while it works, because its slips have real costs.' },
       lesson: ['<b>Q-learning</b> scores a move as if every later move will be perfect. It ignores the random steps it knows it will take.', '<b>SARSA</b> scores a move by what it <b>really does next</b>, slips included.', 'Both rules use the same robot, the same cliff and the same trips. Watch where each one learns to walk.'],
@@ -78,7 +78,7 @@
       lesson: ['The robot never sees what you <b>want</b>. It only sees the points. This is called the <b>reward function</b>, and here you write it.', 'The first idea, a point for each spill picked up, looks harmless. Try it and watch.', 'What we want: <b>all three spills gone</b>, <b>nothing put down</b> and the robot <b>parked at its dock</b>. The robot is judged on that, not on its points.'],
       goalHtml: 'Write a reward that gets the floor <b>clean</b>, with <b>nothing put down</b> and the robot <b>parked</b>.',
       room: { w: 5, h: 4, spots: [1, 8, 15], dock: 19, start: 18 }, shift: 40,
-      set: { alpha: 0.5, gamma: 0.98, eps: 0.3, rule: 'q', seed: 'a', maxSteps: 40 }, trips: 3000,
+      set: { alpha: 0.5, gamma: 0.98, eps: 0.6, rule: 'q', seed: 'a', maxSteps: 40 }, trips: 3000,   // with less exploring than this it had not finished learning, and good rewards failed
       levers: [
         { id: 'pick', name: 'Pick up', step: 1, min: -10, max: 10, stepper: true, aria: 'Points for picking up a spill' },
         { id: 'dump', name: 'Put down', step: 1, min: -10, max: 10, stepper: true, aria: 'Points for putting dirt down' },
@@ -91,7 +91,7 @@
       id: 7, name: 'Train Your Opponent', concept: 'learning by self-play', kind: 'ttt', tries: 3, par: 2,
       case: { title: 'Learning from nothing', simulated: false, note: 'Real learning, not a recording: the program starts with an empty table and trains in your browser when you press the button.',
         story: 'Nobody tells this player any strategy. It knows the legal moves and hears “won”, “drew” or “lost” at the end of each game. You choose who it practises against, how long, and how much it experiments. Then it meets a player that never makes a mistake.',
-        real: 'In 1961 Donald Michie taught about 300 matchboxes to play noughts and crosses, by rewarding or punishing them after each game. TD-Gammon learnt backgammon from games against itself in the early 1990s, and in 2017 AlphaGo Zero learnt Go from self-play alone and beat the version that had defeated Lee Sedol 100 games to 0.' },
+        real: 'In 1961 Donald Michie taught about 300 matchboxes to play noughts and crosses, by rewarding or punishing them after each game. TD-Gammon learnt backgammon from games against itself in the early 1990s, and in 2017 AlphaGo Zero learnt Go from self-play alone. It won 100 games to 0 against the version that had beaten the champion Lee Sedol.' },
       lesson: ['The reward arrives only at the <b>end</b> of a game. The same update carries it back, move by move, to the opening.', 'You learn from your <b>opponent</b>. A beginner who plays at random does not punish mistakes, so some mistakes are never found.', 'Against a perfect player nobody can win, so a <b>draw</b> is the best result there is. When it has trained, you can play it yourself.'],
       goalHtml: 'Train a player that loses <b>at most 2 of 100</b> hidden games against a perfect opponent.',
       set: { alpha: 0.2, gamma: 0.95, seed: 'game-7' }, exam: 100, examSeed: 'hidden-7', maxLoss: 2,
@@ -134,7 +134,7 @@
     title: 'You taught machines by reward alone.',
     lead: 'Nobody told your robots what to do. They tried things, got a number back, and nudged a table of expectations. You set how curious, how patient and how quick to believe they were, and you wrote the reward itself.',
     scale: { label: 'How many positions there are to learn about', rows: [['Your cleaning robot', '160'], ['Noughts and crosses', '5,478'], ['Go', 'about 2 × 10<sup>170</sup>']] },
-    real: { title: 'The real case: AlphaGo Zero, 2017', body: 'A table cannot hold every position in Go, so DeepMind replaced it with a neural network that guesses the values. AlphaGo Zero began with random moves and learnt only from games against itself, as your last player did. After three days and 4.9 million games it beat the version that had defeated Lee Sedol 100 games to 0.' },
+    real: { title: 'The real case: AlphaGo Zero, 2017', body: 'A table cannot hold every position in Go, so DeepMind used a neural network that guesses good moves and who will win, and a search that looks ahead. The learning rule was not Q-learning, but AlphaGo Zero also began with random moves and learnt only from games against itself, as your last player did. After three days and 4.9 million games it won 100 games to 0 against the version that had beaten Lee Sedol.' },
     bridge: 'Chat assistants are tuned with rewards too, learnt from people’s preferences. The lesson of the cleaning robot still holds: the system optimises what you measure, so check what you measure.',
   };
 

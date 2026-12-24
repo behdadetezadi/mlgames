@@ -13,7 +13,7 @@ Ten short browser games that put you inside the machine learning you already use
 | 05 | **Roll Downhill** | Gradient descent: choose the learning rate, roll the ball, scale the features, use momentum and mini-batches. The last level fits real cars | The recipe that trained AlexNet | 15 min |
 | 06 | **Find the Flock** | k-means: drop centres, assign, move, choose k, escape a bad start. The last level groups real penguins | Customer segments, image palettes | 15 min |
 | 07 | **Slide the Window** | Convolution: work out cells by hand, paint filters, set stride and padding, pool. The last level reads real handwriting | How a network sees (LeNet, AlexNet) | 18 min |
-| 08 | **Pay Attention** | Attention: dot products, softmax, queries, positions, the causal mask, two heads. The last level opens real heads of GPT-2 | The step inside every large language model | 18 min |
+| 08 | **Pay Attention** | Attention: dot products, softmax, queries, positions, the causal mask, two heads. The last level opens real heads of GPT-2 | The step inside nearly every large language model | 18 min |
 | 09 | **Learn by Doing** | Q-learning: update by hand, explore, discount, survive a cliff, design a reward. In the last level a noughts-and-crosses player trains in your browser | Reward hacking, AlphaGo Zero | 18 min |
 | 10 | **Draw the Line** | Drag a threshold through a crowd: costs, ROC curves, base rates, two groups. The last level uses real loans | Who pays for a model's mistakes, and what fair can mean | 15 min |
 

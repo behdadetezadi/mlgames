@@ -70,3 +70,7 @@ test('with motion on, a roll plays out and lands; the first visit opens the brie
   await p.keyboard.press('Escape'); await p.waitForSelector('.modal .casebox'); await p.keyboard.press('Escape');
   await p.evaluate(() => PAI_GAME.solve()); await p.waitForSelector('.modal .stars', { timeout: 15000 }); clean(p); await done(p);
 });
+test('changing level while the ball is in the air leaves the new level alone', async () => {
+  const p = await B.open('games/descent/index.html?unlock=all&level=3', { motion: true }); await p.evaluate(() => { PAI_GAME.solve(); }); await p.waitForTimeout(350); assert.ok(await p.evaluate(() => PAI_GAME.S.rolling));
+  await p.evaluate(() => PAI_GAME.shell.load(1, true)); await p.waitForTimeout(500); assert.deepEqual(await p.evaluate(() => PAI_GAME.S.pos), [1]); clean(p); await done(p);
+});

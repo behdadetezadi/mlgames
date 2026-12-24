@@ -14,7 +14,7 @@
   const mix = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
   const NAVY = [10, 29, 54], PAPER = [238, 243, 247], CYAN = [0, 166, 214], ORANGE = [236, 104, 66];
   const inkFill = max => v => { const t = clamp(v / max, 0, 1); return [mix(NAVY, PAPER, t * 0.92), t > 0.5 ? '#081a31' : '#eef3f7']; };
-  const signFill = max => v => { const t = clamp(Math.abs(v) / (max || 1), 0, 1); return [mix(NAVY, v < 0 ? ORANGE : CYAN, t < 1e-6 ? 0 : 0.18 + 0.82 * t), t > 0.55 ? '#081a31' : '#eef3f7']; };
+  const signFill = max => v => { const t = clamp(Math.abs(v) / (max || 1), 0, 1); return [mix(NAVY, v < 0 ? ORANGE : CYAN, t < 1e-6 ? 0 : 0.18 + 0.82 * t), t > (v < 0 ? 0.76 : 0.67) ? '#081a31' : '#eef3f7']; };
   const maxAbs = g => Math.max(1e-9, ...g.flat().map(Math.abs));
 
   /* a grid of numbers. o: { x, y, cs, fill, label, d, id, show(r, c), attr(r, c) } */
@@ -114,15 +114,17 @@
 
   /* ------------------------------------------------------------ the window slides and the output builds up */
 
-  function stopPlay() { S.playing = 0; S.reveal = Infinity; }
+  const quiet = on => D.inspect.setAttribute('aria-live', on ? 'off' : 'polite');      // no reading aloud of every stop while the window slides
+  function stopPlay() { S.playing = 0; S.reveal = Infinity; quiet(false); }
   async function slide(cells, after, ms) {
     const me = run, id = (S.playing = Date.now() + Math.random()); if (PAI.reduced) { S.playing = 0; S.reveal = Infinity; mode.draw(); if (after) after(); return; }
+    quiet(true);
     for (let i = 0; i <= cells.length; i++) {
       if (me !== run || S.playing !== id) return;
       S.reveal = i; if (i < cells.length) S.pos = cells[i]; mode.draw(); if (mode.inspect && i % 3 === 0) mode.inspect(); if (i % 4 === 0) PAI.sfx.pulse(i / 4);
       await sleep(ms || clamp(2400 / cells.length, 14, 90));
     }
-    if (me !== run || S.playing !== id) return; S.playing = 0; S.reveal = Infinity; mode.draw(); if (after) after();
+    if (me !== run || S.playing !== id) return; stopPlay(); mode.draw(); if (after) after();
   }
   const cellsOf = g => g.flatMap((r, i) => r.map((_, j) => [i, j]));
 
@@ -144,13 +146,13 @@
   function overWeights(ker, r, c) {                      // the weights, small, in the corner of the pixels under the window
     if (G.in.cs < 34) return ''; return ker.flatMap((row, i) => row.map((w, j) => `<text class="over${w < 0 ? ' is-neg' : ''}" style="font-size:${clamp(G.in.cs * 0.2, 10, 15)}px" x="${G.in.x + (c + j + 1) * G.in.cs - 4}" y="${G.in.y + (r + i) * G.in.cs + clamp(G.in.cs * 0.22, 11, 17)}">×${num(w)}</text>`)).join('');
   }
-  function prods(w, scaffold) {
-    return `<div class="prods">${w.terms.map(t => `<span class="${scaffold < 2 ? (t.v > 0 ? 'p' : t.v < 0 ? 'n' : 'z') : ''}">${num(t.x)} × ${num(t.w)}${scaffold < 1 ? ` = <em>${num(t.v)}</em>` : ''}</span>`).join('')}</div>`;
+  function prods(w, scaffold, off) {
+    return `<div class="prods"${off ? ' aria-live="off"' : ''}>${w.terms.map(t => `<span class="${scaffold < 2 ? (t.v > 0 ? 'p' : t.v < 0 ? 'n' : 'z') : ''}">${num(t.x)} × ${num(t.w)}${scaffold < 1 ? ` = <em>${num(t.v)}</em>` : ''}</span>`).join('')}</div>`;
   }
   const where = p => `<div class="sumhead"><span>window at row <b>${p[0] + 1}</b>, column <b>${p[1] + 1}</b></span><span>pixel × weight</span></div>`;
   function convInspect(extra) {
     const lv = shell.lv, [r, c] = S.pos, t = mode.scale ? mode.scale() : 1, w = W.windowAt(lv.img, S.kers[0], r, c, t);
-    D.inspect.innerHTML = (S.msg || '') + where(S.pos) + prods(w, 0) + `<div class="total"><span>sum of the nine</span><strong class="${cls(w.sum)}">${num(w.sum)}</strong>${t !== 1 ? `<span>÷ 9 =</span><strong class="${cls(w.out)}">${num(w.out)}</strong>` : ''}${extra ? extra(w, r, c) : ''}</div>`;
+    D.inspect.innerHTML = (S.msg || '') + where(S.pos) + prods(w, 0, true) + `<div class="total"><span>sum of the nine</span><strong class="${cls(w.sum)}">${num(w.sum)}</strong>${t !== 1 ? `<span>÷ 9 =</span><strong class="${cls(w.out)}">${num(w.out)}</strong>` : ''}${extra ? extra(w, r, c) : ''}</div>`;
   }
   const kerSum = k => k.flat().reduce((a, b) => a + b, 0);
   function moveTo(r, c) { const m = shell.lv.img.length - 3; r = clamp(r, 0, m); c = clamp(c, 0, m); if (S.playing || (S.pos[0] === r && S.pos[1] === c)) return; S.pos = [r, c]; mode.draw(); mode.inspect(); }
@@ -218,7 +220,7 @@
     draw() {
       const lv = shell.lv; layoutConv(); const out = mode.out(), [r, c] = S.pos, n = out.length, f = signFill(Math.max(24, maxAbs(out) * 0.8)), show = (a, b) => a * n + b < S.reveal; let marks = '';
       if (S.reveal === Infinity) out.forEach((row, a) => row.forEach((v, b) => { const k = S.kind[a][b], lit = Math.abs(v) >= lv.T; if (k === 'v' && !lit) marks += cellBox(G.out, a, b, 1, 'ring ring--want', 2); else if (k !== 'v' && k !== 'corner' && lit) marks += cellBox(G.out, a, b, 1, 'ring ring--bad', 2); }));
-      paint(gridSvg(lv.img, { ...G.in, fill: inkFill(10), label: 'picture', hit: 'in' }) + gridSvg(out, { ...G.out, fill: (v, a, b) => (S.kind[a][b] === 'corner' ? ['#14304f', '#5a7a9f'] : f(v)), label: 'output', show, hit: 'out' }) + marks + beam(G.in, r, c, 3, G.out, r, c) + cellBox(G.in, r, c, 3, 'win') + overWeights(S.kers[0], r, c) + cellBox(G.out, r, c, 1, 'win win--out'));
+      paint(gridSvg(lv.img, { ...G.in, fill: inkFill(10), label: 'picture', hit: 'in' }) + gridSvg(out, { ...G.out, fill: (v, a, b) => (S.kind[a][b] === 'corner' ? ['#14304f', '#9aa9bb'] : f(v)), label: 'output', show, hit: 'out' }) + marks + beam(G.in, r, c, 3, G.out, r, c) + cellBox(G.in, r, c, 3, 'win') + overWeights(S.kers[0], r, c) + cellBox(G.out, r, c, 1, 'win win--out'));
     },
     status() {
       const s = mode.score(), sum = kerSum(S.kers[0]);
@@ -233,7 +235,7 @@
       if (s.lit === 1 && s.dark === 1) {
         const stars = S.hints ? (S.hints > 1 ? 1 : 2) : s.ratio >= 2 ? 3 : 2;
         shell.finish({ success: true, stars, sub: 'the posts are lit', burstAt: D.view, nums: [{ label: 'Weakest post cell', value: num(s.weakest) }, { label: 'Strongest other cell', value: num(s.strongest) }],
-          extra: showKers([['Your filter', S.kers[0]]]), learn: `<b>Difference across, agreement down.</b> Your weights add up to ${num(sum)}, so plain wall cancels. Using all three rows averages the noise away. ${s.ratio >= 2 ? 'The posts stand out at least twice as strongly as anything else.' : 'For three stars, make the weakest post cell at least twice as strong as the strongest other cell.'}` });
+          extra: showKers([['Your filter', S.kers[0]]]), learn: `<b>Difference across, agreement down.</b> ${sum === 0 ? 'Your weights add up to 0, so plain wall cancels.' : `Your weights add up to ${num(sum)}, just close enough to 0 to pass here. At exactly 0, plain wall cancels however bright it is.`} ${S.kers[0].every(r => r.some(v => v)) ? 'Using all three rows evens out some of the noise.' : 'Using all three rows would even out more of the noise.'} ${s.ratio >= 2 ? 'The posts stand out at least twice as strongly as anything else.' : 'For three stars, make the weakest post cell at least twice as strong as the strongest other cell.'}` });
         return;
       }
       PAI.sfx.bad(); shell.banner('Not yet', `${s.nLit} of ${s.nV} posts, ${s.nO - s.nDark} wrongly lit`, 'hot');
@@ -325,12 +327,12 @@
       mode.status(); slide(cells, () => {
         S.wait = false; mode.inspect();
         if (ok) {
-          if (S.round === 3) { shell.finish({ success: true, stars: S.hints ? (S.hints > 1 ? 1 : 2) : S.used === 4 ? 3 : S.used === 5 ? 2 : 1, sub: `${S.used} slides for four rounds`, burstAt: D.view, nums: [{ label: 'Slides used', value: S.used }, { label: 'Rounds', value: '4 / 4' }], learn: '<b>One formula sizes every layer.</b> To keep the size at stride 1, pad by (k − 1) / 2. To shrink, use the stride. When the division leaves a remainder, real libraries round down and silently ignore the last pixels.' }); return; }
+          if (S.round === 3) { shell.finish({ success: true, stars: S.hints ? (S.hints > 1 ? 1 : 2) : S.used === 4 ? 3 : S.used === 5 ? 2 : 1, sub: `${S.used} slides for four rounds`, burstAt: D.view, nums: [{ label: 'Slides used', value: S.used }, { label: 'Rounds', value: '4 / 4' }], learn: '<b>One formula sizes every layer.</b> To keep the size at stride 1 with an odd window, pad by (k − 1) / 2. To shrink, use the stride. When the division leaves a remainder, libraries such as PyTorch round down and silently ignore the last pixels.' }); return; }
           PAI.sfx.ok(); shell.banner('It fits', `${r.n} → ${o.size}`, 'ok'); S.wait = true; sleep(PAI.reduced ? 30 : 1300).then(() => { if (me !== run) return; S.wait = false; S.round++; mode.next(); mode.refresh(); }); return;
         }
         PAI.sfx.bad(); const left = lv.slides - S.used;
         S.msg = say(r.maxW && v.k * v.k > r.maxW ? `That window has ${v.k * v.k} weights, and the budget is ${r.maxW}. Try a smaller k.` : !o.exact ? `The window stops with <b>${o.rest} ${o.rest === 1 ? 'pixel' : 'pixels'} left over</b> (pink). n + 2p − k must divide by s.` : `That makes ${o.size}, not ${r.want}. ${o.size > r.want ? 'Too big: a larger stride or less padding shrinks it.' : 'Too small: a smaller stride or more padding grows it.'}`, 'bad'); mode.inspect(); look();
-        if (left < 4 - S.round) shell.finish({ success: false, nums: [{ label: 'Rounds solved', value: `${S.round} / 4` }], lost: `You have ${left} ${left === 1 ? 'slide' : 'slides'} left and ${4 - S.round} rounds to go. Plug the numbers into the formula first, then slide.`, learn: 'Work backwards: (out − 1) × s must equal n + 2p − k. Try each stride and see which padding makes it true.' });
+        if (left < 4 - S.round) shell.finish({ success: false, nums: [{ label: 'Rounds solved', value: `${S.round} / 4` }], lost: `You have ${left} ${left === 1 ? 'slide' : 'slides'} left and ${4 - S.round} ${S.round === 3 ? 'round' : 'rounds'} to go. Plug the numbers into the formula first, then slide.`, learn: 'Work backwards: (out − 1) × s must equal n + 2p − k. Try each stride and see which padding makes it true.' });
       });
     },
     hint() { if (S.show || S.hinted) return; S.hints++; S.hinted = true; PAI.sfx.unlock(); mode.inspect(); },
@@ -443,7 +445,7 @@
 
   /* ------------------------------------------------------------ level 7: real digits */
 
-  const DG = window.WI_DIGITS;
+  const DG = window.WI_DIGITS, floorPc = v => Math.floor(v * 100 + 1e-9) + '%';      // rounded down: 110 of 120 is 91.7%, and must not read as the 92% that passes
   MODES.digits = {
     load(lv) { S.kers = lv.start.map(W.clone); S.left = lv.submits; S.sel = 0; S.brush = 1; S.hidden = null; S.touched = false; S.pos = [2, 2]; K.build([{ label: 'filter 1' }, { label: 'filter 2' }]); D.tools.append(brushTool(lv.brush)); S.model = LV.digitModel(S.kers); btn(D.play, false); btn(D.undo, true); btn(D.submit, true); btn(D.hint, true, 'Hint'); legend([['c', 'a 5'], ['n', 'an 8'], ['ring', 'on the wrong side'], ['want', 'the digit shown']]); },
     changed() { S.touched = true; S.hidden = null; S.model = LV.digitModel(S.kers); mode.refresh(); },
@@ -463,15 +465,15 @@
       const s = F[S.sel]; g += `<circle class="sel" cx="${X(s[0])}" cy="${Y(s[1])}" r="${q + 7}"/><path class="sel" d="M${X(s[0])} ${Y(s[1]) - q - 13}v6M${X(s[0])} ${Y(s[1]) + q + 13}v-6M${X(s[0]) - q - 13} ${Y(s[1])}h6M${X(s[0]) + q + 13} ${Y(s[1])}h-6"/><text class="ax" x="${px + pw / 2}" y="${py + ph + 18}">how much of filter 1 →</text><text class="ax" transform="translate(${px - 10} ${py + ph / 2}) rotate(-90)">how much of filter 2 →</text><rect data-hit="plot" class="pickable" x="${px}" y="${py}" width="${pw}" height="${ph}" fill="transparent"/>`; paint(g);
     },
     status() {
-      const a = S.model.train, lv = shell.lv; shell.stat('#stat1', { label: 'Practice right', sub: 'a guide, not the goal', value: Math.round(a * 100) + '%', frac: a, goal: lv.goal }); shell.stat('#stat2', { label: 'Tests left', sub: '120 hidden digits', value: `${S.left} of ${lv.submits}` });
+      const a = S.model.train, lv = shell.lv; shell.stat('#stat1', { label: 'Practice right', sub: 'a guide, not the goal', value: floorPc(a), frac: a, goal: lv.goal }); shell.stat('#stat2', { label: 'Tests left', sub: '120 hidden digits', value: `${S.left} of ${lv.submits}` });
       shell.todo([['Click points and compare the 5s with the 8s', S.looked], ['Paint two filters that pull the groups apart', a >= 0.92], ['Test on people it has never seen', shell.done]]); D.submitLbl.textContent = `Test my filters (${S.left} left)`; D.undo.disabled = !S.hist.length || shell.done;
     },
     inspect() {
       const d = DG.train[S.sel], f = S.model.F[S.sel], says = W.lineSays(S.model.line, f), map = n => { const m = W.relu(W.conv(d.img, S.kers[n])); return `<figure><figcaption>filter ${n + 1}: average <b>${(f[n]).toFixed(2)}</b></figcaption><svg viewBox="0 0 120 120" role="img" aria-label="Where filter ${n + 1} responds in this digit">${m.map((r, i) => r.map((v, j) => `<rect class="gc" x="${j * 20}" y="${i * 20}" width="20" height="20" fill="${signFill(Math.max(48, maxAbs(m)))(v)[0]}"/>`).join('')).join('')}<rect class="win win--out" x="${S.pos[1] * 20 + 1}" y="${S.pos[0] * 20 + 1}" width="18" height="18"/></svg></figure>`; };
-      D.inspect.innerHTML = (S.msg || '') + `<div class="sumhead"><span>where each filter finds its pattern</span></div><div class="maps">${map(0)}${map(1)}</div>` + say(`The line says <b>${DG.names[says]}</b>. It is ${'an 8a 5'.slice(d.y ? 0 : 4, d.y ? 4 : 7)}: ${says === d.y ? 'right' : '<b>wrong</b>'}.`, says === d.y ? 'ok' : 'bad') + say('Negative answers are cut to 0, then the 36 windows are averaged: “how much of this pattern is here?”');
+      D.inspect.innerHTML = (S.msg || '') + `<div class="sumhead"><span>where each filter finds its pattern</span></div><div class="maps" aria-live="off">${map(0)}${map(1)}</div>` + say(`The line says <b>${DG.names[says]}</b>. It is ${'an 8a 5'.slice(d.y ? 0 : 4, d.y ? 4 : 7)}: ${says === d.y ? 'right' : '<b>wrong</b>'}.`, says === d.y ? 'ok' : 'bad') + say('Negative answers are cut to 0, then the 36 windows are averaged: “how much of this pattern is here?”');
     },
     submit() {
-      if (shell.done) return; const lv = shell.lv, t = S.model.test(), pc = v => Math.round(v * 100) + '%', wrong = DG.test.filter((d, i) => W.lineSays(S.model.line, t.F[i]) !== d.y); S.left--; S.hidden = t; mode.draw();
+      if (shell.done) return; const lv = shell.lv, t = S.model.test(), pc = floorPc, wrong = DG.test.filter((d, i) => W.lineSays(S.model.line, t.F[i]) !== d.y); S.left--; S.hidden = t; mode.draw();
       const nums = [{ label: 'Practice', value: pc(S.model.train), cls: 'c-train' }, { label: 'Hidden writers', value: pc(t.acc), cls: 'c-test' }], thumb = d => `<svg viewBox="0 0 8 8" role="img" aria-label="a misread ${DG.names[d.y]}">${d.img.map((r, i) => r.map((v, j) => `<rect x="${j}" y="${i}" width="1.03" height="1.03" fill="${inkFill(16)(v)[0]}"/>`).join('')).join('')}</svg>`, extra = showKers([['Filter 1', S.kers[0]], ['Filter 2', S.kers[1]]]) + (wrong.length ? `<div><p class="label" style="margin-bottom:8px">Misread: ${wrong.length} of 120</p><div class="misses">${wrong.slice(0, 10).map(thumb).join('')}</div></div>` : '');
       if (t.acc >= lv.goal) { mode.status(); shell.finish({ success: true, stars: S.hints > 1 ? 1 : S.left === lv.submits - 1 && !S.hints ? 3 : 2, sub: `${pc(t.acc)} on new handwriting`, burstAt: D.view, nums, extra, learn: '<b>Two numbers instead of 64 pixels.</b> The right filters turned a hard picture problem into a straight line on a plot. A trained network does the same with dozens of filters per layer, and finds the weights itself.' }); return; }
       PAI.sfx.bad(); mode.status(); if (!S.left) { shell.finish({ success: false, nums, extra, lost: `The goal was ${pc(lv.goal)} on digits written by other people.`, learn: 'Look for a stretch where one digit has ink with empty paper right below it and the other does not. Level 3’s “Edges” filter finds exactly that.' }); return; }

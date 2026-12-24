@@ -309,7 +309,8 @@
     else if (S.hot != null && S.C.length) D.inspect.innerHTML = distHtml(S.hot);
     else D.inspect.innerHTML = DEFAULT[m]();
   }
-  const say = html => { S.note = html; paintInspect(); $('.side__scroll').scrollTop = 0; };
+  /* show a message, and on a small screen, where it lands below the fold, scroll to it */
+  const say = html => { S.note = html; paintInspect(); const sc = $('.side__scroll'); sc.scrollTop = 0; const a = sc.getBoundingClientRect(), b = D.inspect.getBoundingClientRect(); if (b.top > a.bottom - 120) sc.scrollTop = b.top - a.top - 8; };
 
   /* ---- the small figure under the arithmetic */
   function elbow(list, w) {
@@ -334,7 +335,7 @@
     if (m === 'hand' && S.hist.length > 1) h = `<p class="label">Spread after every step</p>${ui.chart({ series: [{ name: 'spread', color: '#00a6d6', pts: S.hist.map((v, i) => [i + 1, v]), dots: true }], y: [0, Math.max(...S.hist, goal().spread * 1.15)], xTicks: [], hline: { y: goal().spread }, h: 120, label: 'Spread after every step, with the goal as a dashed line' })}`;
     else if (m === 'k') h = elbow(S.tried);
     else if (m === 'start') h = `<p class="label">Spread after every run</p>${runsSvg()}`;
-    else if (m === 'scale') { const st = F.stats(S.pts.map(p => [p.x, p.y])).sd, a = st[0] * S.w, b = st[1], mx = Math.max(a, b), t = v => Math.round(v).toLocaleString('en-GB'); h = `<p class="label">A typical difference, as counted</p><div class="tug"><span>distance</span><i style="width:${(a / mx * 100).toFixed(1)}%"></i><b>${t(a)}</b><span>trips</span><i class="is-b" style="width:${(b / mx * 100).toFixed(1)}%"></i><b>${t(b)}</b></div><p>${st[0].toFixed(1)} km × ${t(S.w)} = ${t(a)}, against ${t(b)} trips. ${a / b > 3 || b / a > 3 ? 'The longer bar decides the groups alone.' : 'Both have a say.'}</p>`; }
+    else if (m === 'scale') { const st = F.stats(S.pts.map(p => [p.x, p.y])).sd, a = st[0] * S.w, b = st[1], mx = Math.max(a, b), t = v => Math.round(v).toLocaleString('en-GB'); h = `<p class="label">A typical difference, as counted</p><div class="tug"><span>distance</span><i style="width:${(a / mx * 100).toFixed(1)}%"></i><b>${t(a)}</b><span>trips</span><i class="is-b" style="width:${(b / mx * 100).toFixed(1)}%"></i><b>${t(b)}</b></div><p>${st[0].toFixed(1)} km × ${t(S.w)} = ${t(a)}, against ${t(b)} trips. ${Math.min(...S.shares) < goal().share ? 'The longer bar decides nearly everything.' : 'Both have a say.'}</p>`; }
     else if (m === 'shape') h = `<p class="label">What k-means sees</p>${stripSvg()}` + (S.reveal ? matchTable(S.reveal, S.lv.kinds, 'real group') : '');
     else if (m === 'palette') { const b = F.bitsFor(S.k), n = S.pic.px.length, by = F.paletteBytes(n, S.k), top = Math.min(32, 2 ** b); h = `<p class="label">The size of the file</p><p class="sum">${n.toLocaleString('en-GB')} pixels × ${b} ${b === 1 ? 'bit' : 'bits'} ÷ 8 = ${(n * b / 8).toLocaleString('en-GB')}<br>${S.k} colours × 3 bytes = ${3 * S.k}<br>together <b>${by.toLocaleString('en-GB')} bytes</b></p><p>${b} ${b === 1 ? 'bit counts' : 'bits count'} up to ${2 ** b} colours${S.k < top ? `, so you could have <b>${top - S.k} more</b> for 3 bytes each` : ''}.</p>`; }
     else if (m === 'real') {
@@ -354,12 +355,12 @@
 
   function dropCentre(w) { if (S.C.length >= S.lv.k || shell.done || S.busy) return; S.C.push(w); S.CD = S.C; S.region = null; S.note = null; S.mark = null; sfx.slap(); if (S.phase === 'move') S.phase = 'assign'; draw(); paintSide(); if (S.C.length === 4) shell.banner('Ready', 'now assign', 'chalk'); }
   function doAssign() {
-    if (S.busy || shell.done || S.C.length < S.lv.k || S.phase === 'move') return;
+    if (S.lv.mode !== 'hand' || S.busy || shell.done || S.C.length < S.lv.k || S.phase === 'move') return;
     const L = F.assign(S.X, S.C), still = F.same(L, S.L) && S.atMean; S.L = L; S.everAssigned = true; S.note = null; S.mark = null; S.region = null; S.hist.push(F.spread(S.X, S.L, S.C)); sfx.split();
     if (still) { settled(); return; } S.phase = 'move'; draw(); paintSide();
   }
   async function doMove() {
-    if (S.busy || shell.done || S.phase !== 'move') return;
+    if (S.lv.mode !== 'hand' || S.busy || shell.done || S.phase !== 'move') return;
     const from = S.C, to = F.move(S.X, S.L, S.C), tok = S.tok; S.busy = true; S.note = null; S.C = to; S.round++; S.atMean = true; sfx.whoosh(true); paintSide();
     const okay = await glide(from, to, 620, true); if (!okay || tok !== S.tok) return;
     S.busy = false; S.phase = 'assign'; S.hist.push(F.spread(S.X, S.L, S.C)); paintSide(); draw();
@@ -369,7 +370,7 @@
     if (sp <= goal().spread) {
       const st = S.hints || S.lifted ? 2 : S.round <= S.lv.par ? 3 : 2; paintSide();
       win({ stars: S.round > 8 ? 1 : st, sub: `${plural(S.round, 'round')} · spread ${f2(sp)}`, nums: [{ label: 'Rounds', value: S.round }, { label: 'Spread', value: f2(sp) }, { label: 'Labels used', value: 0 }], chart: `<p class="label" style="margin-bottom:8px">Spread after every step</p>${ui.chart({ series: [{ name: 'spread', color: '#00a6d6', pts: S.hist.map((v, i) => [i + 1, v]), dots: true }], y: [0, Math.max(...S.hist, goal().spread * 1.15)], xTicks: [], hline: { y: goal().spread }, label: 'Spread after every step' })}`,
-        learn: S.lifted ? '<b>Every step went downhill,</b> except when you picked a centre up. That was you, not k-means: on its own it would have stayed stuck.' : '<b>Every step goes downhill.</b> Assign can only shorten distances, and so can Move, so the spread never rises and the centres must settle.' });
+        learn: S.lifted ? '<b>Every step went downhill,</b> except when you picked a centre up. That was you, not k-means: on its own it would have stayed stuck.' : '<b>Every step goes downhill.</b> Assign can never raise the spread, and neither can Move, so the centres must settle.' });
       return;
     }
     sfx.bad(); shell.banner('Settled', 'but in a poor spot', 'warn'); say(`<p class="lead"><b>Settled, with a spread of ${f2(sp)}.</b> Another round changes nothing, yet the goal is ${goal().spread}. k-means is stuck. Look for two centres sharing one clump while another covers two, <b>drag</b> one across and go on.</p>`); S.note = D.inspect.innerHTML; paintSide();
@@ -429,7 +430,7 @@
     S.on = on; S.did.chip = true; S.note = null; S.hot = null; S.mark = null; sfx.tick(); $$('.fchip', D.chips).forEach(b => b.setAttribute('aria-pressed', String(on.includes(+b.dataset.i)))); recompute(S.lv.mode === 'shape'); paintLegend();
   }
   function setStd(v) { if (shell.done || S.std === v) return; S.std = v; S.did.std = true; S.note = null; S.hot = null; sfx.tick(); paintStd(); recompute(); paintLegend(); }
-  const paintStd = () => { $('#sRaw').setAttribute('aria-checked', String(!S.std)); $('#sStd').setAttribute('aria-checked', String(!!S.std)); };
+  const paintStd = () => { [[$('#sRaw'), !S.std], [$('#sStd'), !!S.std]].forEach(([b, on]) => { b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); };
   function setPin(x, y) { S.pin = [clamp(x, 0, 600), clamp(y, 0, 600)]; S.note = null; S.hot = null; S.mark = null; if (S.on.some(i => i > 1)) recompute(true); else { draw(); paintInspect(); } }
 
   /* ------------------------------------------------------------ answers */
@@ -460,7 +461,7 @@
       const pics = () => `<div class="pics"><figure><img src="${origCv.toDataURL()}" alt="The original picture"><figcaption class="label">Original, 18,432 bytes</figcaption></figure><figure><img src="${picCv.toDataURL()}" alt="Your version with ${S.k} colours"><figcaption class="label">${S.k} colours, ${by.toLocaleString('en-GB')} bytes</figcaption></figure></div>`;
       if (okB && okE && okK) { win({ stars: starsBy(S.left === S.lv.submits - 1), sub: `${by.toLocaleString('en-GB')} bytes`, nums: [{ label: 'Smaller by', value: Math.round(18432 / by) + '×' }, { label: 'Colour error', value: e.toFixed(1) }, { label: 'Kite pixels', value: S.pic.kite.reduce((a, b) => a + b) }], chart: pics(), learn: '<b>An average hides the rare.</b> The kite is 41 of 6,144 pixels, so losing it barely changes the average error. You kept it because you knew it mattered. k-means cannot know that.' }); return; }
       if (!S.left) { paintSide(); lose('The picture had to fit in 2,400 bytes, with an error of 24.5 or less and a red kite.', { chart: pics(), nums: [{ label: 'Bytes', value: by.toLocaleString('en-GB') }, { label: 'Colour error', value: e.toFixed(1) }], learn: '<b>Three bits count to eight.</b> Eight colours are the most you can afford here. Then click the kite, so that one of the eight starts out red.' }); return; }
-      sfx.bad(); say(`<p class="lead"><b>${!okB ? 'Too big.' : !okE ? 'Too coarse.' : 'Where did the kite go?'}</b> ${!okB ? `${by.toLocaleString('en-GB')} bytes will not fit. How many bits does each pixel need?` : !okE ? `The colours are ${e.toFixed(1)} off on average, and the goal is ${g.err}. Are you using every colour you have paid for?` : 'The average is fine and the picture is small enough, but the kite took the colour of something else.'} ${tries()} left.</p>`); paintSide(); return;
+      sfx.bad(); say(`<p class="lead"><b>${!okB ? 'Too big.' : !okE ? 'Too coarse.' : 'Where did the kite go?'}</b> ${!okB ? `${by.toLocaleString('en-GB')} bytes will not fit. How many bits does each pixel need?` : !okE ? `The colours are typically ${e.toFixed(1)} off, and the goal is ${g.err}. Are you using every colour you have paid for?` : 'The average is fine and the picture is small enough, but the kite took the colour of something else.'} ${tries()} left.</p>`); paintSide(); return;
     }
     /* rings and penguins: compare with the hidden answer */
     const r = S.reveal = F.match(S.L, S.pts.map(p => p.t), S.k, S.lv.kinds.length), ok = r.share >= goal().share, shp = m === 'shape'; S.left--; draw(); paintLegend();
@@ -478,9 +479,11 @@
     if (m === 'hand' || m === 'start') {
       if (m === 'hand' && S.C.length < 4) { let far = [0, -1]; if (S.C.length) S.X.forEach((p, i) => { const d = Math.min(...S.C.map(c => F.d2(p, c))); if (d > far[1]) far = [i, d]; }); const p = S.pts[far[0]]; S.mark = { x: p.x, y: p.y, text: 'a good spot' }; t = 'The yellow ring marks an order far from every centre you have. Starting far apart avoids two centres in one clump.'; }
       else {
-        /* the pair of centres closest together, and the group with the largest spread */
-        let pr = [0, 1, Infinity]; S.C.forEach((a, i) => S.C.forEach((b, j) => { if (j > i) { const d = F.d2(a, b); if (d < pr[2]) pr = [i, j, d]; } }));
-        const L = F.assign(S.X, S.C), w = S.C.map((c, j) => S.X.reduce((s, p, i) => s + (L[i] === j ? F.d2(p, c) : 0), 0)), big = w.indexOf(Math.max(...w)); S.mark = { x: S.C[big][0], y: S.C[big][1], r: 60, text: 'one too few here' }; t = `Centres <b>${pr[0] + 1}</b> and <b>${pr[1] + 1}</b> sit close together, while centre <b>${big + 1}</b> has the most spread to cover. Drag one of the pair over.`;
+        /* the group with the largest spread, and the closest pair among the other centres */
+        const L = F.assign(S.X, S.C), w = S.C.map((c, j) => S.X.reduce((s, p, i) => s + (L[i] === j ? F.d2(p, c) : 0), 0)), big = w.indexOf(Math.max(...w));
+        let pr = [0, 1, Infinity]; S.C.forEach((a, i) => S.C.forEach((b, j) => { if (j > i && i !== big && j !== big) { const d = F.d2(a, b); if (d < pr[2]) pr = [i, j, d]; } }));
+        if (F.run(S.X, S.C).spread <= goal().spread) { S.mark = null; t = m === 'hand' ? 'These places are good enough. Take turns with <b>Assign</b> and <b>Move</b> until nothing changes.' : 'That repair will do. Press <b>Run from here</b>.'; }
+        else { S.mark = { x: S.C[big][0], y: S.C[big][1], r: 60, text: 'one too few here' }; t = `Centres <b>${pr[0] + 1}</b> and <b>${pr[1] + 1}</b> sit close together, while centre <b>${big + 1}</b> has the most spread to cover. Drag one of the pair over.`; }
       }
     } else if (m === 'k') { for (let k = 1; k <= S.lv.kMax; k++) if (!S.tried.has(k)) { const b = solveK(k); S.tried.set(k, { spread: b.spread, sil: k > 1 ? F.silhouette(S.X, b.L, k) : null }); } t = 'Both curves are now drawn for every k. The elbow is where the first one stops falling fast; the second one peaks at the same place.'; }
     else if (m === 'scale') t = 'Look at the two bars below. The groups use both measurements when a typical difference counts about the same in each. <b>Standardise</b> does exactly that.';
@@ -599,7 +602,7 @@
   D.kRange.addEventListener('input', () => setK(+D.kRange.value)); $('#kDown').addEventListener('click', () => setK(S.k - 1)); $('#kUp').addEventListener('click', () => setK(S.k + 1));
   D.wRange.addEventListener('input', () => setW(wOf(+D.wRange.value), true)); $('#wKm').addEventListener('click', () => { sfx.whoosh(false); setW(1); }); $('#wM').addEventListener('click', () => { sfx.whoosh(true); setW(1000); }); $('#wStd').addEventListener('click', () => { sfx.whoosh(true); setW(wStd()); });
   D.chips.addEventListener('click', e => { const b = e.target.closest('.fchip'); if (b) toggleFeature(+b.dataset.i); });
-  $('#sRaw').addEventListener('click', () => setStd(false)); $('#sStd').addEventListener('click', () => setStd(true));
+  $('#sRaw').addEventListener('click', () => setStd(false)); $('#sStd').addEventListener('click', () => setStd(true)); $('#sRaw').parentNode.addEventListener('keydown', e => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); setStd(!S.std); $(S.std ? '#sStd' : '#sRaw').focus(); });
   new ResizeObserver(resize).observe(cv); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   const shell = PAI.shell({

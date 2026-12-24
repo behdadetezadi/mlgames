@@ -36,7 +36,7 @@
       id: 1, name: 'One Knob', concept: 'slope and learning rate', view: 'curve', hand: { eta: 0.2, dp: 2 },
       case: { title: 'The oven', simulated: true, note: 'An invented bakery, and a loss with the simplest shape there is.',
         story: 'A bakery is tuning one knob, the oven setting. The curve shows how much bread is wasted at every setting. You are standing at setting 1, in fog: you can feel the slope under your feet, not see the bottom.',
-        real: 'Training a neural network is this move repeated, with millions or billions of knobs instead of one. The learning rate you just set is the first number most people tune.' },
+        real: 'Training a neural network is this move repeated, with millions or billions of knobs instead of one. The learning rate you just set is often the first number people tune.' },
       lesson: ['The <b>slope</b> tells you which way is uphill, and how steeply. Go the other way.', 'One step: <b>new w = w − η × slope</b>. The number η (eta) is the <b>learning rate</b>: how far you trust the slope.', 'Do the first step by hand. Then set η yourself and let the ball roll.'],
       goalHtml: 'Reach a loss of <b>0.01 or less</b> within <b>6 steps</b>.',
       axes: { x: 'w · oven setting', y: 'loss' }, box: { x0: -0.6, x1: 10.6, y0: -1.6, y1: 14 },
@@ -140,7 +140,7 @@
     title: 'You trained a model by rolling downhill.',
     lead: 'You read the slope, chose how far to trust it, straightened a canyon by scaling, coasted over a ridge with momentum and calmed noisy steps with decay. These are the knobs people turn when they train a network of any size.',
     scale: { label: 'Your last level, on real data', rows: [['Cars in the data set', '392, from 1970 to 1982'], ['Weights you trained', '2'], ['Judged on', '196 cars it had never seen']] },
-    real: { title: 'The real case: AlexNet, 2012', body: 'The network that restarted interest in deep learning was trained with exactly these parts: gradient descent on mini-batches of 128 pictures, momentum 0.9, and a learning rate that was divided by ten whenever progress stalled. It had about 60 million weights instead of your two.' },
-    bridge: 'In PyTorch this whole game is one line: <code>torch.optim.SGD(params, lr=0.1, momentum=0.9)</code>. You now know what both numbers do, and what it looks like when they are wrong.',
+    real: { title: 'The real case: AlexNet, 2012', body: 'The network that restarted interest in deep learning was trained with these same parts: gradient descent on mini-batches of 128 pictures, momentum 0.9, and a learning rate that was divided by ten whenever progress stalled. It had about 60 million weights instead of your two.' },
+    bridge: 'In PyTorch the step you practised is one line: <code>torch.optim.SGD(params, lr=0.1, momentum=0.9)</code>. You now know what both numbers do, and what it looks like when they are wrong.',
   };
 })(typeof window !== 'undefined' ? window : globalThis);

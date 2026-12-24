@@ -66,7 +66,7 @@
       body: '<p>What does “it” mean? Alone, nothing. You look back at the words that matter and borrow their meaning. <b>Attention</b> is the step that lets a language model do that.</p><p>Every word plays two parts. It holds up a <b>key</b> that says what it is, and it sends out a <b>query</b> that says what it is looking for.</p>',
       figure: h => { h.innerHTML = figLook(); } },
     { kicker: 'Scores and shares', title: 'Compare, then share out',
-      body: '<p>Query and key are lists of numbers. Multiply them pair by pair and add up: the <b>dot product</b> is large when the two point the same way.</p><p><b>Softmax</b> then turns the scores into shares that add up to 100%. Turn the arrow and see who wins.</p>',
+      body: '<p>Query and key are lists of numbers. Multiply them pair by pair and add up: the <b>dot product</b> is large when the two point the same way.</p><p><b>Softmax</b> then turns the scores into shares that add up to 100%. Turn the arrow and see who wins.</p><p>Each word also carries a third list, its <b>value</b>. The word that looks collects the values, each in proportion to its share.</p>',
       formulas: [{ label: 'Score', tex: T`q \cdot k = q_1 k_1 + q_2 k_2` }, { label: 'Share of word i', tex: T`\text{share}_i = \dfrac{e^{\,\text{score}_i}}{\sum_j e^{\,\text{score}_j}}` }],
       figure: h => figTurn(h) },
     { kicker: 'Order', title: 'A bag of words has no order',

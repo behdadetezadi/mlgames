@@ -83,7 +83,7 @@
       goalHtml: 'Block <b>every</b> look at a later word and <b>nothing else</b>. Each row must still add up to <b>100%</b>.',
       case: { title: 'Answers in view', simulated: true, note: TOY,
         story: 'A model practises by guessing the next word at every place in a text at once. But the whole text lies on the table, so “the cat …” can simply read <b>sat</b> one place further on. It will score full marks and learn nothing.',
-        real: 'GPT-style models are trained with exactly this triangle. BERT-style models, which fill in blanks instead of writing, look both ways and do without it. Forgetting the mask is a classic bug: a superb training score and a useless model.' },
+        real: 'GPT-style models are trained with exactly this triangle. BERT-style models, which fill in blanks instead of writing, look both ways and do without it. Level 1 needed both ways: “big” stands after “it”. Forgetting the mask is a classic bug: a superb training score and a useless model.' },
       lesson: ['Each <b>row</b> is a word that is looking; each <b>column</b> is a word it could look at. The number is the share it gives.', 'In the row of “cat” the model must guess <b>sat</b>. It may use “the” and “cat”: it has read those. Itself is allowed.', 'There are two ways to block: erase the share <b>after</b> softmax, or set the score to −∞ <b>before</b> it. Only one leaves shares that add up.'],
       words: ['the', 'cat', 'sat', 'on', 'the', 'mat'],
       scores: [
@@ -127,7 +127,7 @@
       goalHtml: 'Five heads from <b>GPT-2</b>. Give each one its <b>job</b>. All five must be right.',
       case: { title: 'Inside GPT-2', simulated: false, note: 'Real attention from GPT-2 small (OpenAI, 2019), computed for this game from the published weights.',
         story: 'GPT-2 small has 12 layers with 12 heads each: 144 heads that nobody programmed. Here are five of them, reading three texts. Nobody told these heads what to do. <b>What does each one do?</b>',
-        real: 'You read real heads the way researchers do. But a pattern is a <b>clue, not an explanation</b>. We switched off the head that finds “what came next last time” and GPT-2 still continued repeated lists correctly 95% of the time, against 97% before. Only with five such heads off did it fall to 23%: other heads do the same job (measured for this game, 190 guesses).' },
+        real: 'You read real heads the way researchers do. But a pattern is a <b>clue, not an explanation</b>. We switched off the head that finds “what came next last time” and GPT-2 still continued repeated lists correctly 95% of the time, against 97% before. With five such heads off it fell to 23%: several heads share the job (measured for this game, 190 guesses).' },
       lesson: ['Pick a <b>head</b> and a <b>text</b>, then point at a word to see where that word looks. Rows look, columns are looked at.', 'Two heads can look <b>alike</b> on one text and do different jobs. Find the text that tells them apart.', 'When a head finds nothing to do, it often parks its attention on the <b>first word</b>. Do not mistake that for its job.'],
       data: GPT,
       jobs: [
@@ -146,7 +146,7 @@
 
   if (root.PAI && root.PAI.cases) root.PAI.cases.attend = {
     kicker: 'What you just did',
-    title: 'You ran the step inside every large language model.',
+    title: 'You ran the step inside nearly every large language model.',
     lead: 'Compare a query with every key, turn the scores into shares, add a signal for word order, hide the future, and let several heads work together. That is attention, and it is what lets a model use the words that matter, however far back they stand.',
     scale: { label: 'Attention heads', rows: [['The ones you wired', '2'], ['GPT-2 small (2019)', '144, in 12 layers'], ['GPT-3 (2020)', '9,216, in 96 layers']] },
     real: { title: 'The real case: the Transformer', body: 'In 2017 eight researchers, most of them at Google, published “Attention Is All You Need”, about machine translation. The design they called the Transformer is the T in ChatGPT. It now also drives models for images, speech and protein structures.' },
