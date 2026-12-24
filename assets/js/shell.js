@@ -92,7 +92,8 @@
         PAI.sfx.win(); api.banner('Solved', r.sub || '', 'ok');
         const b = r.burstAt && r.burstAt.getBoundingClientRect(); if (b) ui.burst(b.left + b.width / 2, b.top + b.height / 2, { count: 50, speed: 9 });
       } else PAI.sfx.lose();
-      sleep(PAI.reduced ? 50 : r.success ? 1300 : 300).then(() => {
+      sleep(PAI.reduced ? 50 : r.success ? 1300 : 300).then(async () => {
+        while (g === gen && api.busy()) await sleep(200);      // the level list or the briefing is open: wait until it closes
         if (g !== gen) return;
         ui.modal({
           title: r.title || (r.success ? (stars === 3 ? 'Three stars.' : 'Solved.') : 'Not this time.'),

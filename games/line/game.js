@@ -165,7 +165,7 @@
     for (let i = 0; i < 10; i++) { const a = pos[Math.floor(S.rng() * pos.length)], b = neg[Math.floor(S.rng() * neg.length)], ok = a.q.s > b.q.s; T.n++; T.w += a.q.s === b.q.s ? 0.5 : ok ? 1 : 0; last = [a, b, ok]; }
     const [a, b, ok] = last, k = ok ? 'is-ok' : 'is-bad'; ps.pairG.textContent = '';
     sv('line', { class: 'pair-l ' + k, x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy }, ps.pairG); [a, b].forEach(o => sv('circle', { class: 'pair-r ' + k, cx: o.cx, cy: o.cy, r: ps.d * 0.75 + 2 }, ps.pairG));
-    S.lastPair = `The last pair: the fake scored ${a.q.s.toFixed(0)}, the honest one ${b.q.s.toFixed(0)}. ${ok ? 'Right order.' : 'Wrong order.'}`;
+    S.lastPair = `The last pair: the fake scored ${a.q.s.toFixed(1)}, the honest one ${b.q.s.toFixed(1)}. ${ok ? 'Right order.' : a.q.s === b.q.s ? 'A tie, counted as half.' : 'Wrong order.'}`;
     PAI.sfx[ok ? 'soft' : 'tick'](); paintRoc(); paintSide();
   }
 
@@ -228,13 +228,13 @@
       stats([{ label: 'Fakes caught', value: pct(r.hit), frac: r.hit, goal: g.hit, state: st(r.hit >= g.hit) }, { label: 'Honest removed', value: pct(r.fa), frac: r.fa, goal: g.fa, state: lim(r.fa <= g.fa) }]);
       const T = S.pairs[S.model], au = isTraced(S.model);
       html = `<div class="sums">${row('Up', 'fakes caught', `${c.tp} / 60`, pct(r.hit))}${row('Across', 'honest removed', `${c.fp} / 120`, pct(r.fa))}</div>` +
-        `<p class="say">${T.n ? `<b>Random pairs, Model ${S.model}:</b> the fake scored higher in <b>${T.w} of ${T.n}</b> (${pct(T.w / T.n)}).${au ? ` The area under its curve is <b>${E.auc(ps).toFixed(2)}</b>. Same thing.` : ''} ${S.lastPair || ''}` : au ? `The area under this curve, <b>AUC</b>, is <b>${E.auc(ps).toFixed(2)}</b>. Draw some pairs to see what that number means.` : `You have traced <b>${traced(S.model)}%</b> of Model ${S.model}’s curve. Drag from one end to the other.`}</p>`;
+        `<p class="say">${T.n ? `<b>Random pairs, Model ${S.model}:</b> the fake scored higher in <b>${T.w} of ${T.n}</b> (${pct(T.w / T.n)}).${au ? ` The area under its curve is <b>${E.auc(ps).toFixed(2)}</b>: the share you get closer to as you draw more pairs.` : ''} ${S.lastPair || ''}` : au ? `The area under this curve, <b>AUC</b>, is <b>${E.auc(ps).toFixed(2)}</b>. Draw some pairs to see what that number means.` : `You have traced <b>${traced(S.model)}%</b> of Model ${S.model}’s curve. Drag from one end to the other.`}</p>`;
       shell.todo([['Drag the line from end to end to trace <b>Model A</b>', isTraced('A')], ['Switch and trace <b>Model B</b>', isTraced('B')], ['Stay inside the green strip (5%). Which model catches more there? <b>Hold this line</b>', S.done]]);
     } else if (kind() === 'shift') {
       const town = S.crowd === 'town';
       stats([{ label: 'Flags that are right', sub: 'precision', value: pct(r.prec), frac: r.prec || 0, goal: town ? g.prec : null, state: town ? lim(r.prec >= g.prec) : '' }, { label: 'Sick people found', sub: 'hit rate', value: pct(r.hit), frac: r.hit, goal: town ? g.hit : null, state: town ? st(r.hit >= g.hit) : '' }]);
       const n = c.tp + c.fp;
-      html = (S.guess != null && town ? `<p class="say say--warn">You guessed <b>${S.guess}%</b> of the flags at 50 would be right. In town it is <b>${pct(S.truth)}</b>. The model still finds as many of the sick, but ${600 - 24} healthy people send it far more false alarms.</p>` : '') +
+      html = (S.guess != null && town ? `<p class="say say--warn">You guessed <b>${S.guess}%</b> of the flags at 50 would be right. In town it is <b>${pct(S.truth)}</b>. The model still finds about the same share of the sick, but ${600 - 24} healthy people send it far more false alarms.</p>` : '') +
         `<div class="sums">${row('Precision', 'of all flags, how many are right', `${c.tp} / (${c.tp} + ${c.fp})`, pct(r.prec))}${row('Hit rate', 'same model, same line', `${c.tp} / ${c.tp + c.fn}`, pct(r.hit))}${row('False-alarm rate', `but of ${c.fp + c.tn} healthy people`, `${c.fp} / ${c.fp + c.tn}`, pct(r.fa))}</div>` + calHtml(ps);
       shell.todo([['In the clinic, look at how many flags are right at 50', S.guess != null], ['<b>Take it to the town</b>, and guess first', S.guess != null], ['Move the line until half of the flags in town are right, but still find 60%', S.done]]);
       void n;
@@ -246,7 +246,7 @@
     } else if (kind() === 'clash') {
       const G = E.gaps(ps, t), j = judge(t);
       stats([{ label: 'Promise 1', sub: 'a flag means the same', value: j.flag ? 'kept' : 'broken', state: lim(j.flag) }, { label: 'Promise 2', sub: 'equal mistakes', value: j.err ? 'kept' : 'broken', state: lim(j.err) }]);
-      html = groupTable(G, [['Precision', 'promise 1: gap of 4 at most', 'prec', G.prec <= g.prec + 1e-9], ['Hit rate', 'promise 2: gap of 5 at most', 'hit', G.hit <= g.err + 1e-9], ['False-alarm rate', 'promise 2: gap of 5 at most', 'fa', G.fa <= g.err + 1e-9]]) + (j.floor ? '' : `<p class="say say--bad">${j.why}</p>`) + (S.kept.flag && S.kept.err ? '<p class="say say--warn">You have kept each promise, but never both at once. With 45% against 20% mistakes in the forms, no pair of lines can.</p>' : '');
+      html = groupTable(G, [['Precision', 'promise 1: gap of 4 at most', 'prec', G.prec <= g.prec + 1e-9], ['Hit rate', 'promise 2: gap of 5 at most', 'hit', G.hit <= g.err + 1e-9], ['False-alarm rate', 'promise 2: gap of 5 at most', 'fa', G.fa <= g.err + 1e-9]]) + (j.floor ? '' : `<p class="say say--bad">${j.why}</p>`) + (S.kept.flag && S.kept.err ? '<p class="say say--warn">You have kept each promise, but never both at once. With 45% against 20% mistakes in the forms, no pair of lines that meets the goal can.</p>' : '');
       shell.todo([['Give each group its own line and keep <b>promise 1</b>', S.kept.flag], ['Now keep <b>promise 2</b>. What happens to the first?', S.kept.err], ['Choose one, <b>hold the line</b> and defend it', S.done]]);
     } else {
       const G = E.gaps(ps, t), v = E.cost(c, lv.price), nw = S.shown === 'new';
@@ -262,14 +262,18 @@
   function seg(host, label, opts, cur, pick) {
     host.hidden = !opts; if (!opts) return; host.setAttribute('aria-label', label);
     if (host.dataset.k !== opts.map(o => o[1]).join('|')) { host.dataset.k = opts.map(o => o[1]).join('|'); host.innerHTML = ''; opts.forEach(o => host.append(el('button', { type: 'button', role: 'radio', 'data-v': o[0], text: o[1] }))); }
-    [...host.children].forEach((b, i) => { b.setAttribute('aria-checked', String(opts[i][0] === cur)); b.disabled = S.done || !!opts[i][2]; b.onclick = () => { pick(opts[i][0]); PAI.sfx.tick(); }; });
+    host.onkeydown = e => {      // one tab stop, and the arrows choose, as in any radio group
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation();
+      const on = [...host.children].filter(b => !b.disabled), to = on[(on.indexOf(document.activeElement) + d + on.length) % on.length]; if (to && to !== document.activeElement) { to.focus(); to.click(); }
+    };
+    [...host.children].forEach((b, i) => { b.setAttribute('aria-checked', String(opts[i][0] === cur)); b.tabIndex = opts[i][0] === cur ? 0 : -1; b.disabled = S.done || !!opts[i][2]; b.onclick = () => { pick(opts[i][0]); PAI.sfx.tick(); }; });
   }
   function setLinked(v) { if (S.done || !grouped()) return; S.linked = v; if (v) S.t = [S.t[0], S.t[0]]; if (S.shown === 'new') { S.shown = 'past'; S.note = ''; build(); } else paint(); paintControls(); }
-  function setModel(m) { if (S.done || kind() !== 'roc') return; S.model = m; S.seen[m][S.t[0]] = true; S.lastPair = ''; S.goalBands = null; build(true); paintControls(); }
-  function setCrowd(k) { if (S.done || kind() !== 'shift' || (k === 'town' && S.guess == null)) return; if (k === 'clinic' && S.adj) setAdj(false); S.crowd = k; S.goalBands = null; build(true); paintControls(); }
+  function setModel(m) { if (S.done || kind() !== 'roc') return; S.model = m; S.seen[m][S.t[0]] = true; S.lastPair = S.tip = S.note = ''; S.goalBands = null; build(true); paintControls(); }
+  function setCrowd(k) { if (S.done || kind() !== 'shift' || (k === 'town' && S.guess == null)) return; if (k === 'clinic' && S.adj) setAdj(false); S.crowd = k; S.goalBands = null; S.tip = S.note = ''; build(true); paintControls(); }
   /* the line keeps flagging the same people when the scores are relabelled */
   function setAdj(v) {
-    if (S.adj === v || S.done) return; const n = c => c.tp + c.fp, raw = S.data.town, before = n(E.counts(people(), S.t[0])); S.adj = v; S.goalBands = null;
+    if (S.adj === v || S.done) return; const n = c => c.tp + c.fp, raw = S.data.town, before = n(E.counts(people(), S.t[0])); S.adj = v; S.goalBands = null; S.tip = S.note = '';
     const now = people(); let best = 0, gap = Infinity; for (let t = 0; t <= 100; t++) { const d = Math.abs(n(E.counts(now, t)) - before); if (d < gap) { gap = d; best = t; } } void raw;
     S.t = [best, best]; build(); paintControls();
   }
@@ -291,21 +295,24 @@
       });
     }
     $$('.lever', D.levers).forEach((n, i) => { const inp = $('input', n); if (+inp.value !== S.t[i]) inp.value = S.t[i]; inp.disabled = S.done; $('output', n).textContent = S.t[i]; $$('button', n).forEach(b => { b.disabled = S.done; }); });
-    D.pairs.hidden = kind() !== 'roc'; D.pairs.disabled = D.hint.disabled = D.submit.disabled = S.done;
+    D.pairs.hidden = kind() !== 'roc'; D.pairs.disabled = D.hint.disabled = S.done; D.submit.disabled = S.done && !S.ended;
     const left = Math.max(0, S.tries), word = lv.hidden ? ['look', 'looks'] : ['try', 'tries'];
-    D.submitLbl.innerHTML = kind() === 'shift' && S.guess == null ? 'Take it to the town' : `${lv.hidden ? 'Test on hidden loans' : 'Hold this line'}<span class="sub__n"> (${left} ${word[left === 1 ? 0 : 1]})</span>`;
+    D.submitLbl.innerHTML = S.ended ? 'Play this level again' : kind() === 'shift' && S.guess == null ? 'Take it to the town' : kind() === 'shift' && S.crowd !== 'town' ? 'Back to the town' : `${lv.hidden ? 'Test on hidden loans' : 'Hold this line'}<span class="sub__n"> (${left} ${word[left === 1 ? 0 : 1]})</span>`;
   }
 
   /* ------------------------------------------------------------ hint: where the goal is met */
 
+  /* a bill can dip under its limit, rise and dip again: the band must hold passing lines only */
+  function longestRun(ts) { let best = [ts[0], ts[0]], a = ts[0]; ts.forEach((t, i) => { if (i && t !== ts[i - 1] + 1) a = t; if (t - a > best[1] - best[0]) best = [a, t]; }); return best; }
   function hint() {
     if (S.done) return; const ok = [];
     if (kind() === 'shift' && S.guess == null) { ui.toast('Press “Take it to the town” and make a guess. There is no wrong one.'); return; }
     if (kind() === 'roc' && !(isTraced('A') && isTraced('B'))) { ui.toast('First trace both curves from end to end. The answer is in the green strip on the left.'); return; }
+    if (kind() === 'shift' && S.crowd !== 'town') setCrowd('town');      // the goal is about the town
     S.hints++; PAI.sfx.unlock(); S.goalBands = null;
     if (!grouped()) {
       for (let t = 0; t <= 100; t++) if (judge([t, t]).ok) ok.push(t);
-      if (!ok.length && kind() === 'roc') S.note = 'Model A never reaches the goal inside the 5% strip, wherever you put the line. Its higher AUC is earned further right. Try Model B.'; else S.goalBands = [[ok[0], ok[ok.length - 1]]];
+      if (!ok.length && kind() === 'roc') S.note = 'Model A never reaches the goal inside the 5% strip, wherever you put the line. Its higher AUC is earned further right. Try Model B.'; else S.goalBands = [longestRun(ok)];
     } else {
       if (S.linked) { setLinked(false); }
       let best = null; const need = kind() === 'clash' ? (S.kept.flag && !S.kept.err ? 'err' : 'flag') : 'ok';
@@ -315,13 +322,14 @@
       S.goalBands = [[best.a - 1, best.a + 1], [best.b - 1, best.b + 1]]; S.solution = [best.a, best.b];
     }
     if (S.goalBands) S.tip = grouped() ? 'Put each line inside its yellow band.' : 'The goal is met inside the yellow band.';
+    D.live.textContent = S.goalBands ? S.goalBands.map(([a, b], i) => `${grouped() ? S.lv.groups[i] + ': ' : ''}the goal is met between ${a} and ${b}.`).join(' ') : S.note;
     paint(true); paintControls();
   }
 
   /* ------------------------------------------------------------ submit */
 
   function submit() {
-    if (S.done || shell.busy()) return;
+    if (shell.busy()) return; if (S.ended) { shell.load(shell.idx, true); return; } if (S.done) return;
     if (kind() === 'shift' && S.guess == null) return askGuess();
     if (kind() === 'shift' && S.crowd !== 'town') { setCrowd('town'); return; }
     if (S.lv.hidden) { S.shown = 'new'; build(true); }
@@ -333,7 +341,7 @@
     }
     if (kind() === 'cost') {
       S.bills.push({ t: S.t[0], v: j.value, min: E.cheapest(S.data, S.lv.rounds[S.round].price).cost });
-      if (S.round === 0) { S.round = 1; S.seen = Array(101).fill(false); S.seen[S.t[0]] = true; S.goalBands = null; S.note = ''; PAI.sfx.ok(); shell.banner('New customer', 'Lifts: a miss now costs €400', 'warn'); S.tip = `Garden chairs cost ${euro(j.value)}. Now the same parts and the same scores, with new prices.`; $('#goalText').innerHTML = S.lv.rounds[1].html; build(true); paintControls(); return; }
+      if (S.round === 0) { S.round = 1; S.seen = Array(101).fill(false); S.seen[S.t[0]] = true; S.goalBands = null; S.note = ''; PAI.sfx.ok(); shell.banner('New customer', 'Lifts: a miss now costs €400', 'warn'); S.tip = `Garden chairs cost ${euro(j.value)}. Now the same parts and the same scores, with new prices.`; D.live.textContent = S.tip; $('#goalText').innerHTML = S.lv.rounds[1].html; build(true); paintControls(); return; }
     }
     if (kind() === 'clash') return defend(j);
     win(j);
@@ -342,7 +350,7 @@
   function askGuess() {
     const c = E.counts(S.data.clinic, 50), r = E.rates(c);
     const m = ui.modal({ title: 'Guess first.', html: `<div class="guess"><p>In the clinic, <b>${pct(r.prec)}</b> of the people flagged at 50 really have the disease. Now the same model, with the same line at 50, goes to the town, where only <b>4 in 100</b> people have it.</p><label for="gs">Of every 100 people flagged in town, how many really have it?</label><output id="gsOut" for="gs">50</output><input type="range" id="gs" min="0" max="100" value="50"></div>`,
-      actions: [{ label: 'Lock in my guess', kind: 'go', icon: 'lock', onClick: () => { S.guess = +inp.value; S.truth = E.rates(E.counts(S.data.town, 50)).prec; S.t = [50, 50]; S.crowd = 'town'; build(true); paintControls(); PAI.sfx.whoosh(true); shell.banner(pct(S.truth), `of the flags are right. You said ${S.guess}%`, Math.abs(S.guess - pts(S.truth)) <= 15 ? 'ok' : 'hot'); } }] });
+      actions: [{ label: 'Lock in my guess', kind: 'go', icon: 'lock', onClick: () => { S.guess = +inp.value; S.truth = E.rates(E.counts(S.data.town, 50)).prec; S.t = [50, 50]; S.crowd = 'town'; build(true); paintControls(); D.live.textContent = `In town ${pct(S.truth)} of the flags are right. You said ${S.guess}%.`; PAI.sfx.whoosh(true); shell.banner(pct(S.truth), `of the flags are right. You said ${S.guess}%`, Math.abs(S.guess - pts(S.truth)) <= 15 ? 'ok' : 'hot'); } }] });
     const inp = $('#gs', m.el); inp.addEventListener('input', () => { $('#gsOut', m.el).textContent = inp.value; }); inp.focus();
   }
 
@@ -381,7 +389,7 @@
       learn: `<b>Equal treatment of scores was not equal treatment of people.</b> One line at 40 finds ${pct(one.r[0].hit)} of Group 1 and ${pct(one.r[1].hit)} of Group 2. Two lines (${t.join(' and ')}) repair the chance, not the cause: a better cure is a model that reads both groups equally well.` }; }
     if (k === 'clash') { const G = E.gaps(ps, t), ks = j.flag ? '1' : '2'; return { nums: [{ label: 'Promise kept', value: ks }, { label: 'Precision gap', value: pts(G.prec) }, { label: 'Hit-rate gap', value: pts(G.hit) }, { label: 'False-alarm gap', value: pts(G.fa) }],
       extra: j.said ? `<div class="casebox"><span class="label">Your answer</span><p>${j.said[0]}</p><p>${j.said[1]}</p></div>` : '',
-      learn: `<b>It is arithmetic, not bad will.</b> Give both groups the same hit rate of 70% and false-alarm rate of 20%. Then a flag is right ${pct(E.precisionAt(0.7, 0.2, 0.45))} of the time where 45% of forms have a mistake, and ${pct(E.precisionAt(0.7, 0.2, 0.2))} where 20% have. Only equal base rates or a perfect model would escape this.` }; }
+      learn: `<b>It is arithmetic, not bad will.</b> Give both groups the same hit rate of 70% and false-alarm rate of 20%. Then a flag is right ${pct(E.precisionAt(0.7, 0.2, 0.45))} of the time where 45% of forms have a mistake, and ${pct(E.precisionAt(0.7, 0.2, 0.2))} where 20% have. Only equal base rates, or flags that are never wrong, would escape this.` }; }
     const G = E.gaps(ps, t), one = E.gaps(ps, 17), oc = E.cost(E.counts(ps, 17), lv.price); return { nums: [{ label: 'Cost, hidden loans', value: E.cost(c, lv.price) }, { label: 'Gap', value: `${pts(G.fa)} pts` }, { label: 'Your lines', value: t.join(' · ') }],
       chart: ui.chart({ series: [{ name: 'cost with one line for all', color: '#ffb81c', pts: vary(x => E.cost(E.counts(ps, x), lv.price)) }], x: [0, 100], y: [200, 760], hline: { y: lv.goal.cost, color: '#6cc24a' }, xLabel: 'line', label: 'Cost on the hidden loans for every single line' }),
       extra: '<p class="say">What this does not settle: whether using age to set a line is allowed or right, whether these outcomes were recorded fairly, and what happened to everyone who was never given a loan.</p>',
@@ -394,7 +402,7 @@
     return { best, n: clamp((best ? 3 : 2) - (S.hints > 1 ? 1 : 0), 1, 3) };
   }
   /* the shared dialog focuses its main button, which scrolls a long result to the end: start at the stars instead */
-  const fromTheTop = n => { const r = $('.modal .result'); if (r) r.closest('.modal__card').scrollTop = 0; else if (n < 60) setTimeout(() => fromTheTop(n + 1), 50); };
+  const fromTheTop = n => { const r = $('.modal .result'); if (r) { r.closest('.modal__card').scrollTop = 0; if (S.done) { S.ended = true; paintControls(); } } else if (n < 60) setTimeout(() => fromTheTop(n + 1), 50); };
   const endState = () => { fromTheTop(0); S.done = true; S.note = ''; paint(true); paintControls(); };
   function win(j) {
     const bits = resultBits(j), s = starsFor(); endState();
@@ -405,7 +413,7 @@
   /* ------------------------------------------------------------ levels */
 
   function onLoad(lv) {
-    Object.assign(S, { lv, data: lv.people(), test: lv.test ? lv.test() : null, t: lv.start.slice(), linked: true, model: 'A', crowd: 'clinic', adj: false, round: 0, hints: 0, tries: lv.tries, guess: null, truth: null, kept: { flag: false, err: false }, shown: 'past', goalBands: null, solution: null, done: false, note: '', firstTry: true, bills: [], active: 0, moved: false, tip: '', lastPair: '', rng: rngFor('line-pairs'), pairs: { A: { n: 0, w: 0 }, B: { n: 0, w: 0 } }, seen: null });
+    Object.assign(S, { lv, data: lv.people(), test: lv.test ? lv.test() : null, t: lv.start.slice(), linked: true, model: 'A', crowd: 'clinic', adj: false, round: 0, hints: 0, tries: lv.tries, guess: null, truth: null, kept: { flag: false, err: false }, shown: 'past', goalBands: null, solution: null, done: false, ended: false, note: '', firstTry: true, bills: [], active: 0, moved: false, tip: '', lastPair: '', rng: rngFor('line-pairs'), pairs: { A: { n: 0, w: 0 }, B: { n: 0, w: 0 } }, seen: null });
     if (lv.kind === 'cost') { S.seen = Array(101).fill(false); S.seen[S.t[0]] = true; $('#goalText').innerHTML = lv.rounds[0].html; }
     if (lv.kind === 'roc') { S.seen = { A: Array(101).fill(false), B: Array(101).fill(false) }; S.seen.A[S.t[0]] = true; }
     D.levers.dataset.k = ''; D.seg.dataset.k = ''; build(true); paintControls();
@@ -413,11 +421,14 @@
 
   const shell = PAI.shell({
     key: 'line', title: 'Draw the Line', levels: LEVELS, brief: Object.assign({ doneLabel: 'Draw the line' }, window.LN_BRIEF), onLoad,
-    keys: { h: hint, p: drawPairs, m: () => setModel(S.model === 'A' ? 'B' : 'A'), l: () => setLinked(!S.linked), 1: () => focusLine(0), 2: () => focusLine(1), Enter: submit },
+    /* a key that is held down must not spend hints or tries */
+    keys: { h: e => e.repeat || hint(), p: drawPairs, m: () => setModel(S.model === 'A' ? 'B' : 'A'), l: () => setLinked(!S.linked), 1: () => focusLine(0), 2: () => focusLine(1), Enter: e => e.repeat || submit() },
   });
   function focusLine(i) { const p = P.find(k => k.ti === i); if (p) p.h.focus(); }
 
-  D.hint.addEventListener('click', hint); D.pairs.addEventListener('click', drawPairs); D.submit.addEventListener('click', submit);
+  D.hint.addEventListener('click', hint); D.pairs.addEventListener('click', drawPairs); 
+  D.submit.addEventListener('click', e => { if (e.detail < 2) submit(); });      // a double click is one answer, not two
+  D.submit.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
   /* arrows move the line even when nothing is focused; a focused slider handles its own */
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || shell.busy() || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;

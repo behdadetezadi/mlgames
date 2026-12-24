@@ -66,3 +66,23 @@ test('with motion on, first visit: briefing, story, then the level plays', async
 test('briefing pages and the guess dialog fit phones', async () => {
   for (const size of [[375, 812], [812, 375], [1366, 768]]) { const p = await B.open(url(4), { size }); await p.click('[data-help]'); for (let i = 0; i < 5; i++) { await p.waitForTimeout(60); assert.deepEqual(await B.audit(p), [], `page ${i + 1} at ${size}`); await p.keyboard.press('ArrowRight'); } await p.keyboard.press('Escape'); await p.click('#btnSubmit'); assert.deepEqual(await B.audit(p), [], `guess at ${size}`); }
 });
+
+test('a double click or a held Enter is one answer, not several', async () => {
+  const p = await B.open(url(1)); await p.dblclick('#btnSubmit'); assert.equal(await p.evaluate(() => PAI_GAME.S.tries), 2);
+  const q = await B.open(url(2)); await q.evaluate(() => PAI_GAME.setLine(0, 75)); await q.dblclick('#btnSubmit'); assert.deepEqual(await q.evaluate(() => [PAI_GAME.S.round, PAI_GAME.S.tries]), [1, 3]);
+  for (const focus of [false, true]) { const r = await B.open(url(1)); if (focus) await r.focus('#btnSubmit'); for (let i = 0; i < 6; i++) await r.keyboard.down('Enter'); await r.keyboard.up('Enter'); assert.equal(await r.evaluate(() => PAI_GAME.S.tries), 2, `focus on the button: ${focus}`); }
+});
+
+test('every line inside a hint band meets the goal, and the band is read out', async () => {
+  for (const [n, round] of [[1, 0], [2, 0], [2, 1], [4, 0]]) {
+    const p = await B.open(url(n)); if (round) { await p.evaluate(() => PAI_GAME.setLine(0, 75)); await p.click('#btnSubmit'); }
+    if (n === 4) { await p.click('#btnSubmit'); await p.click('.modal .btn--go'); await p.click('#seg button >> nth=0'); assert.match(await p.textContent('#submitLbl'), /^Back to the town/); }
+    await p.click('#btnHint'); const r = await p.evaluate(() => { const S = PAI_GAME.S, [a, b] = S.goalBands[0], bad = []; for (let t = a; t <= b; t++) if (!S.lv.judge({ t: [t, t], people: S.data, round: S.round }).ok) bad.push(t); return { a, b, bad, crowd: S.crowd, live: document.querySelector('#live').textContent }; });
+    assert.deepEqual(r.bad, [], `level ${n}, round ${round}`); assert.ok(r.b - r.a >= 4); assert.ok(r.live.includes(`between ${r.a} and ${r.b}`), r.live); if (n === 4) assert.equal(r.crowd, 'town');
+  }
+});
+
+test('arrows on a focused choice change the choice, not the line; closing the result leaves a way on', async () => {
+  const p = await B.open(url(3)); await p.focus('#seg button'); await p.keyboard.press('ArrowRight'); assert.deepEqual(await p.evaluate(() => [PAI_GAME.S.model, PAI_GAME.S.t[0], document.activeElement.textContent]), ['B', 50, 'Model B']); assert.equal(await p.locator('#seg [tabindex="0"]').count(), 1);
+  await p.evaluate(() => PAI_GAME.solve()); await solved(p); await p.keyboard.press('Escape'); await p.click('#btnSubmit'); assert.deepEqual(await p.evaluate(() => [PAI_GAME.S.done, PAI_GAME.S.tries]), [false, 3]); assert.deepEqual(p.problems, []);
+});

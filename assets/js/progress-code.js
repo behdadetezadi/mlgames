@@ -28,15 +28,16 @@
   const levelIds = g => Array.from({ length: g.levels }, (_, i) => i + 1);
 
   function decode(text) {
-    const m = /PAI1\.([A-Za-z0-9_-]+)\.([a-z0-9]{5})/.exec(String(text).replace(/\s+/g, ''));
+    const m = /PAI1\.([A-Za-z0-9_-]+)\.([a-z0-9]{5})/.exec(String(text).replace(/[\s>\u200b-\u200d\u2060\ufeff\u00ad]+/g, ''));      // also the marks a quoted email or a chat app adds
     if (!m) return { ok: false, error: 'No progress code found' };
     if (sum(m[1]) !== m[2]) return { ok: false, error: 'The code is incomplete or was changed' };
     try {
       const [name, date, ...fields] = new TextDecoder('utf-8', { fatal: true }).decode(unb64(m[1])).split('\n'), games = {};
+      if (!name.trim() || !/^\d{4}-\d\d-\d\d$/.test(date || '')) return { ok: false, error: 'The code has no name or no date' };
       for (const f of fields) {
         const [n, v] = f.split(':'), g = CAT.GAMES.find(x => x.n === n); if (!g || !v) continue;
-        if (!g.levels) { const q = /^p(\d+),b(\d*)$/.exec(v); if (q) games[g.key] = { played: +q[1], best: q[2] === '' ? null : +q[2] }; }
-        else if (/^[0-3]+$/.test(v)) games[g.key] = { stars: [...v].map(Number) };
+        if (!g.levels) { const q = /^p(\d{1,6}),b(100|\d{0,2})$/.exec(v); if (q) games[g.key] = { played: +q[1], best: q[2] === '' ? null : +q[2] }; }
+        else if (/^[0-3]+$/.test(v)) games[g.key] = { stars: levelIds(g).map(i => +v[i - 1] || 0) };
       }
       return { ok: true, name, date, games };
     } catch (e) { return { ok: false, error: 'The code cannot be read' }; }

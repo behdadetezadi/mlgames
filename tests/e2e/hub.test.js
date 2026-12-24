@@ -42,6 +42,11 @@ test('teach: reads a class, merges a second code, reports a damaged one, and the
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#codeCsv')]), csv = fs.readFileSync(await dl.path(), 'utf8');
   assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`), csv); assert.equal(csv.trim().split('\r\n').length, 4); assert.deepEqual(p.problems, []);
 });
+test('teach: one name typed in two ways is one student, and a long list of bad codes stays readable', async () => {
+  const p = await B.open('teach.html'), enc = name => CODE.encode({ name, date: new Date(), progress: solved });
+  await p.fill('#codeIn', [enc('Zo\u00eb  Bos'), enc('Zoe\u0308 bos')].join('\n')); assert.match(await p.textContent('#codeMsg'), /^1 student, from 2 codes\./);
+  await p.fill('#codeIn', 'PAI1.'.repeat(500)); assert.ok((await p.textContent('#codeMsg')).length < 200); assert.deepEqual(p.problems, []);
+});
 test('teach: every worksheet prints, with answers only when asked for; level links open that level', async () => {
   const p = await B.open('teach.html'); await p.evaluate(() => { window.printed = 0; window.print = () => window.printed++; });
   for (const g of GAMES) {

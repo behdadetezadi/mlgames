@@ -5,7 +5,7 @@
   const LESSONS = {
     backprop: {
       fits: 'after the lecture on backpropagation', needs: 'the chain rule, once',
-      goals: ['Carry out a forward pass, a loss, a backward pass and one update by hand', 'Explain a gradient as “how much would the loss change if this weight moved?”', 'Say why a unit that outputs zero through ReLU stops learning'],
+      goals: ['Carry out a forward pass, a loss, a backward pass and one update by hand', 'Explain a gradient as “how much would the loss change if this weight moved?”', 'Say why a unit that outputs zero through ReLU learns nothing from that example'],
       plan: [[3, 'Briefing, together on the screen'], [12, 'Tutorial and levels 1 to 3, in pairs: one calculates, one types'], [5, 'Debrief on the board with level 4 open']],
       ask: [
         ['Why is the gradient of w₃ zero in level 6?', 'The hidden unit’s input is negative, so ReLU outputs 0 and its slope is 0 there. Nothing flows back through it, so its incoming weights get no update from this example.'],
@@ -47,7 +47,7 @@
       slip: 'Choosing k by the score on the training points. Leave-one-out or a separate validation set is needed, because a point must not vote for itself.',
       sheet: [
         ['The three nearest neighbours of a new point are A, B and B, at distances 1, 2 and 4. Who wins with equal votes? Who wins if each vote counts 1/distance?', 3, 'Equal votes: B, 2 to 1. Weighted: A has 1, B has 0.5 + 0.25 = 0.75, so A wins.'],
-        ['Customers are described by age (18 to 80) and income (10,000 to 90,000). Which feature decides the nearest neighbour, and what do you do about it?', 3, 'Income, because its differences are thousands of times larger. Standardise both features first.'],
+        ['Customers are described by age (18 to 80) and income (10,000 to 90,000). Which feature decides the nearest neighbour, and what do you do about it?', 3, 'Income, because its differences are about a thousand times larger. Standardise both features first.'],
         ['You double the training set by copying every row. What happens to k = 1 predictions? To k = 3?', 3, 'k = 1 does not change. With k = 3 the nearest point now fills two of the three places, so it always decides: the model behaves like k = 1.'],
       ],
     },
@@ -88,9 +88,9 @@
       goals: ['Run k-means by hand: assign, move, repeat', 'Justify a choice of k', 'Name three ways k-means goes wrong (a bad start, unequal units, groups that are not round)'],
       plan: [[2, 'Briefing'], [12, 'Levels 1 to 4'], [6, 'Debrief: who named the groups, the algorithm or you?']],
       ask: [
-        ['The total distance always falls when you add a centre. So why not use as many as possible?', 'With one centre per point the distance is zero and nothing has been learnt. You look for the k after which an extra centre stops helping much.'],
+        ['The spread keeps falling as you add centres. So why not use as many as possible?', 'With one centre per point the spread is zero and nothing has been learnt. You look for the k after which an extra centre stops helping much.'],
         ['k-means gives you three groups of customers. Does that prove there are three kinds?', 'No. It returns k groups for whatever k you ask, even on data with no groups at all.'],
-        ['Why run it several times?', 'It only improves from where it starts and can settle in a poor arrangement. Keep the run with the smallest total distance.'],
+        ['Why run it several times?', 'It only improves from where it starts and can settle in a poor arrangement. Keep the run with the smallest spread.'],
       ],
       slip: 'Treating the clusters as classes. Nobody gave the algorithm labels, so the names come from people looking at the groups afterwards.',
       sheet: [
@@ -120,8 +120,8 @@
       goals: ['Turn scores into attention weights with softmax', 'Say what a query, a key and a value each do', 'Explain why a language model must not see the next word while it learns'],
       plan: [[4, 'Briefing, pausing on the page about queries and keys'], [12, 'Levels 1 to 4'], [6, 'Debrief on a sentence from the class: which word should “it” look at?']],
       ask: [
-        ['What would happen without position information?', 'The model would see a bag of words. “Dog bites man” and “man bites dog” would give the same result for each word.'],
-        ['Why divide the scores by √d?', 'Longer vectors give larger dot products. Large scores make softmax pick one word almost completely, and then very little gradient reaches the others.'],
+        ['What would happen without position information?', 'The model would see a bag of words. “Dog bites man” and “man bites dog” would give the same result for each word. (A mask that hides later words gives a little of the order away.)'],
+        ['Why divide the scores by √d?', 'The more numbers in a vector, the larger the dot products tend to be. Large scores make softmax pick one word almost completely, and then very little gradient reaches the others.'],
         ['A head puts 80% of its weight on one word. Is that why the model gave its answer?', 'Not necessarily. It shows what that head read from. What the head passed on, and what every other head and layer did with it, matters too.'],
       ],
       slip: 'Reading the attention weights as the output. They are only shares: the output is the average of the values, weighted by those shares.',
@@ -134,7 +134,7 @@
     reward: {
       fits: 'as a first meeting with reinforcement learning', needs: 'averages',
       goals: ['Do one Q-learning update by hand', 'Explain the trade between exploring and exploiting', 'Spot a reward that will be gamed'],
-      plan: [[3, 'Briefing'], [12, 'Levels 1 to 3, then jump to level 6'], [6, 'Debrief on level 6: read the best exploits aloud']],
+      plan: [[3, 'Briefing'], [12, 'Levels 1 to 3, then jump to level 6 (send them its link, which opens it)'], [6, 'Debrief on level 6: read the best exploits aloud']],
       ask: [
         ['An agent never explores. What goes wrong?', 'It sticks with the first thing that worked, even when something better was one step away.'],
         ['What does a discount of 0 mean? Close to 1?', 'With 0 only the next reward counts. Close to 1, a reward far in the future counts almost as much as one now.'],
@@ -150,7 +150,7 @@
     line: {
       fits: 'after precision and recall, and whenever ethics is on the agenda', needs: 'the confusion matrix (play Call It first)',
       goals: ['Choose a threshold from the cost of each mistake', 'Read an ROC curve', 'Explain why two fairness goals can be impossible to meet together'],
-      plan: [[2, 'Briefing'], [10, 'Levels 1 to 5'], [10, 'Debrief on level 6: take sides and defend your line']],
+      plan: [[2, 'Briefing'], [10, 'Levels 1 to 5'], [10, 'Level 6 together on the screen (its link opens it): take sides and defend your line']],
       ask: [
         ['Who should decide where the line goes: the data scientist?', 'The model only ranks. The line sets who carries which mistake, so the people responsible for the decision, and those affected by it, belong in the room.'],
         ['Same model, same line, a population where the condition is rarer. What happens to precision?', 'It falls. There are fewer real cases, while false alarms among the healthy go on at the same rate.'],

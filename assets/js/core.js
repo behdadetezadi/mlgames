@@ -208,7 +208,8 @@
     });
     if (foot.children.length) card.append(foot);
     card.querySelector('[data-x]').addEventListener('click', () => api.close('x'));
-    root.addEventListener('pointerdown', e => { if (e.target === root) api.close('backdrop'); });
+    const opened = performance.now();      // the second half of a double click on the button that opened it must not close it
+    root.addEventListener('pointerdown', e => { if (e.target === root && performance.now() - opened > 400) api.close('backdrop'); });
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); api.close('esc'); }
       else if (e.key === 'Tab') {

@@ -21,3 +21,14 @@ test('a pasted list is read, with text around the codes and line breaks inside t
   const r = C.decodeAll(`Ann: ${a}\nhello\n${b.slice(0, 14)}\n${b.slice(14)}\nPAI1.broken`);
   assert.deepEqual(r.map(x => x.ok ? x.name : 'bad'), ['Ann', 'Bo', 'bad']);
 });
+
+/* a code written by hand: a correct checksum around any body */
+const forge = body => { const s = Buffer.from(body).toString('base64url'); let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return `PAI1.${s}.${((h ^ (h >>> 15)) >>> 0).toString(36).padStart(7, '0').slice(-5)}`; };
+test('a hand-made code cannot claim more levels than a game has, or leave out the name or date', () => {
+  assert.deepEqual(C.decode(forge('Eve\n2026-01-05\n03:33333333333333')).games.knn.stars, [3, 3, 3, 3, 3, 3, 3]); assert.deepEqual(C.decode(forge('Eve\n2026-01-05\n03:33')).games.knn.stars, [3, 3, 0, 0, 0, 0, 0]);
+  assert.deepEqual(C.decode(forge('Eve\n2026-01-05\n02:p99999999999999999999,b999')).games, {}); assert.equal(C.decode(forge('Eve\n2026-01-05\n02:p3,b100')).games.confusion.best, 100);
+  for (const b of ['Eve', '\n2026-01-05\n03:3', 'Eve\nsoon\n03:3']) assert.equal(C.decode(forge(b)).ok, false, JSON.stringify(b));
+});
+test('a code survives a quoted email and invisible characters', () => {
+  const c = C.encode({ name: 'Ann', date, progress }); assert.equal(C.decode(`> ${c.slice(0, 20)}\n> ${c.slice(20)}`).name, 'Ann'); assert.equal(C.decode(c.slice(0, 9) + '\u200b' + c.slice(9)).name, 'Ann');
+});

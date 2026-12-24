@@ -65,7 +65,7 @@
       body: '<p>Put a price on each mistake and add up the <b>bill</b> for every line. The lowest point is your line. Move the slider: the model stays the same, the best line does not.</p>',
       formulas: [{ label: 'The bill', tex: T`FN \cdot c_{\text{miss}} + FP \cdot c_{\text{alarm}}` }, { label: 'Best line for an honest score', tex: T`t^{*} = \dfrac{c_{\text{alarm}}}{c_{\text{alarm}} + c_{\text{miss}}}` }], figure: figCost },
     { kicker: 'The crowd', title: 'The same flag can mean something else',
-      body: '<p><b>Precision</b> is the share of flags that are right. It depends on the model, on the line, and on how common the thing is in the crowd: the <b>base rate</b>.</p><p>Look for something rare, and even a good model raises mostly false alarms.</p>',
+      body: '<p><b>Precision</b> is the share of flags that are right. It depends on the model, on the line, and on how common the thing is in the crowd: the <b>base rate</b>.</p><p>Look for something rare, and even a good model can raise mostly false alarms.</p>',
       formulas: [{ label: 'Precision', tex: T`\dfrac{TP}{TP + FP}` }], figure: h => { h.innerHTML = figCrowd(); } },
     { kicker: 'Fairness', title: 'Fair in which sense?',
       body: '<p>With two groups, “fair” can mean several reasonable things, and each is a formula you can check. When the base rates differ, some of them exclude each other.</p><p>No model can choose between them. In the later levels, <b>you</b> will.</p>', figure: h => { h.innerHTML = figFair(); } },

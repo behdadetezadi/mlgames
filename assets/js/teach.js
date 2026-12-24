@@ -65,7 +65,7 @@
   function merge(list) {
     const by = new Map();
     list.filter(r => r.ok).forEach(r => {
-      const id = r.name.trim().toLowerCase(), old = by.get(id);
+      const id = r.name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(), old = by.get(id);
       if (!old) { by.set(id, { name: r.name, date: r.date, games: JSON.parse(JSON.stringify(r.games)) }); return; }
       if (r.date > old.date) old.date = r.date;
       for (const k in r.games) {
@@ -83,9 +83,9 @@
 
   function paint() {
     const text = $('#codeIn').value, all = CODE.decodeAll(text), bad = all.filter(r => !r.ok); rows = merge(all);
-    const good = all.length - bad.length;
+    const good = all.length - bad.length, at = all.map((r, i) => (r.ok ? 0 : i + 1)).filter(Boolean);
     $('#codeMsg').innerHTML = !text.trim() ? '' : !all.length ? '<span class="is-bad">There is no progress code in this text. A code starts with PAI1.</span>'
-      : `${rows.length} ${rows.length === 1 ? 'student' : 'students'}${good > rows.length ? `, from ${good} codes` : ''}.` + (bad.length ? ` <span class="is-bad">${bad.length} ${bad.length === 1 ? 'code' : 'codes'} could not be read (number ${all.map((r, i) => (r.ok ? 0 : i + 1)).filter(Boolean).join(', ')} in the list): ${bad.length === 1 ? 'it was' : 'they were'} cut short or changed.</span>` : '');
+      : `${rows.length} ${rows.length === 1 ? 'student' : 'students'}${good > rows.length ? `, from ${good} codes` : ''}.` + (bad.length ? ` <span class="is-bad">${bad.length} ${bad.length === 1 ? 'code' : 'codes'} could not be read (number ${at.slice(0, 12).join(', ')}${at.length > 12 ? ' and more' : ''} in the list): ${bad.length === 1 ? 'it was' : 'they were'} cut short or changed.</span>` : '');
     $('#codeWrap').hidden = $('#codeAct').hidden = !rows.length;
     $('#codeTable').innerHTML = `<thead><tr><th scope="col">Student</th><th scope="col">Date</th>${CAT.GAMES.map(g => `<th scope="col" title="${esc(g.title)}"><abbr title="${esc(g.title)}" style="text-decoration:none">${g.n}</abbr><span class="sr-only"> ${esc(g.title)}</span></th>`).join('')}<th scope="col">Levels</th></tr></thead><tbody>` +
       rows.map(r => `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.date)}</td>${CAT.GAMES.map(g => { const q = r.games[g.key]; return `<td class="${!q ? 'is-none' : g.levels && solved(q) === g.levels ? 'is-all' : ''}">${cell(g, q) || '–'}</td>`; }).join('')}<td>${total(r)}</td></tr>`).join('') + '</tbody>';
