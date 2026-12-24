@@ -147,6 +147,7 @@
   .toolbar { padding: var(--s2) var(--s4) max(var(--s2), env(safe-area-inset-bottom)); gap: var(--s2); }
   .toolbar .hint { display: none; }
   .toolbar .btn--lg { height: 46px; }
+  .todo li:not(.is-now) { display: none; }     /* one step at a time, so the numbers stay in view */
   .lever { grid-template-columns: 4.2rem minmax(0, 1fr); }
   .lever__name small { display: none; }
 }

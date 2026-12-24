@@ -1,0 +1,9 @@
+Auto MPG Data Set
+R. Quinlan, 1993. UCI Machine Learning Repository, https://doi.org/10.24432/C5859H
+https://archive.ics.uci.edu/dataset/9/auto+mpg
+Originally from the StatLib library maintained at Carnegie Mellon University.
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+games/descent/cars.js holds five of the measurements (miles per gallon, weight, horsepower, acceleration, model year) for the
+392 of 398 cars that have no missing value. Weight was converted from pounds to kilograms and rounded; the other values are
+unchanged. Car names and the remaining columns are left out. The rows were shuffled once with a fixed random seed and halved.

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roll Downhill · Practical AI</title>
+<meta name="description" content="Gradient descent as a ball on a landscape. Set the learning rate, watch it creep, land or blow up, straighten a canyon by scaling, coast over a ridge with momentum, and train on real cars.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" type="image/svg+xml" href="../../assets/brand/svg/game-roll-downhill.svg">
+<link rel="stylesheet" href="../../assets/css/tokens.css">
+<link rel="stylesheet" href="../../assets/css/base.css">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/game.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<noscript><p style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;color:#eef3f7;background:#0c2340">These games run in the browser and need JavaScript. Please enable it and reload.</p></noscript>
+<div class="sheet" id="app">
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="Back to the Practical AI index">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><img class="brand__mark" src="../../assets/brand/svg/pai-mark-on-dark.svg" alt="" width="22" height="22"><span class="brand__text">PRACTICAL AI</span>
+    </a>
+    <div class="topbar__title">
+      <span class="sheetno">SHEET 05 / 10</span>
+      <h1>Roll Downhill</h1>
+    </div>
+    <div class="topbar__tools">
+      <button class="btn btn--sm" id="btnLevels" type="button"><svg class="i" aria-hidden="true"><use href="#i-mountain"/></svg><span id="levelLabel">Level 1</span></button>
+      <button class="btn btn--icon btn--sm" data-help type="button" aria-label="Briefing: slope, learning rate, scaling and momentum" title="Briefing"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></button>
+      <button class="btn btn--icon btn--sm" data-sound type="button" aria-label="Sound" title="Sound"></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="plane" id="planeWrap" aria-label="Loss landscape">
+      <div class="plot" id="plotBox">
+        <canvas id="ground" width="320" height="320" aria-hidden="true"></canvas>
+        <svg id="plot" viewBox="0 0 640 640" preserveAspectRatio="xMidYMid meet" tabindex="0" role="application" aria-roledescription="loss landscape" aria-label="Loss landscape"></svg>
+      </div>
+      <div class="plane__legend" aria-hidden="true">
+        <span><i class="lg lg--ball"></i>ball</span><span><i class="lg lg--ghost"></i>next step</span><span><i class="lg lg--trail"></i>trail</span><span><i class="lg lg--goal"></i>goal</span>
+      </div>
+      <div class="banner" id="banner" aria-hidden="true"></div>
+    </section>
+
+    <aside class="side" id="side" aria-label="Goal, numbers and controls">
+      <div class="side__scroll">
+        <header class="goal">
+          <div class="goal__head"><h2 id="lvName">One Knob</h2><span class="chip chip--live" id="lvConcept"></span></div>
+          <p class="goal__text" id="goalText"></p>
+          <ol class="todo" id="todo" aria-label="What to do"></ol>
+          <div class="status"><div class="stat" id="stat1"></div><div class="stat" id="stat2"></div></div>
+        </header>
+        <figure class="fit" id="fit" hidden><figcaption class="label" id="fitCap"></figcaption><svg id="fitSvg" viewBox="0 0 420 176" role="img"></svg></figure>
+        <div class="inspect" id="inspect"></div>
+        <figure class="fit" id="hist" hidden><figcaption class="label">Loss after every step</figcaption><div id="histBox"></div></figure>
+        <p class="sr-only" id="say" aria-live="polite"></p>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="lever" id="lvLr">
+          <span class="lever__name">η <small>learning rate</small></span>
+          <div class="lever__ctl">
+            <button class="btn btn--icon btn--sm" id="lrDown" type="button" aria-label="Lower learning rate"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <span class="slide"><input type="range" id="lr" min="0" max="10" step="1" value="0" aria-label="Learning rate, eta"><span class="tried" id="tried" aria-hidden="true"></span></span>
+            <button class="btn btn--icon btn--sm" id="lrUp" type="button" aria-label="Higher learning rate"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <output class="num lever__val" id="lrOut" for="lr">0.05</output>
+          </div>
+        </div>
+        <div class="lever" id="lvBeta" hidden>
+          <span class="lever__name">β <small>momentum</small></span>
+          <div class="lever__ctl"><input type="range" id="beta" min="0" max="5" step="1" value="0" aria-label="Momentum, beta"><output class="num lever__val" id="betaOut" for="beta">0</output></div>
+        </div>
+        <div class="seg" id="segPick" role="radiogroup" aria-label="Second feature" hidden></div>
+        <div class="seg" id="segScale" role="radiogroup" aria-label="Feature scaling" hidden>
+          <button type="button" role="radio" data-v="0" aria-checked="true" title="Use the features as measured (key S)">Raw units</button>
+          <button type="button" role="radio" data-v="1" aria-checked="false" title="Divide each feature by its spread (key S)">Standardised</button>
+        </div>
+        <div class="seg" id="segBatch" role="radiogroup" aria-label="Readings per step" hidden></div>
+        <div class="seg" id="segDecay" role="radiogroup" aria-label="Learning rate during the run" hidden>
+          <button type="button" role="radio" data-v="0" aria-checked="true">Constant η</button>
+          <button type="button" role="radio" data-v="1" aria-checked="false">Decay to zero</button>
+        </div>
+        <div class="acts">
+          <button class="btn btn--sm" id="btnHint" type="button" title="Hint (key H)"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg><span>Hint</span></button>
+          <button class="btn btn--sm" id="btnStep" type="button" title="Take one step (key N)"><svg class="i" aria-hidden="true"><use href="#i-skip-forward"/></svg><span>One step</span></button>
+          <button class="btn btn--sm" id="btnReset" type="button" title="Back to the start (key R)"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Start</span></button>
+          <button class="btn btn--lg btn--go" id="btnRoll" type="button" title="Key Enter"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span id="rollLbl">Let it roll</span></button>
+          <button class="btn btn--lg btn--go" id="btnTest" type="button" title="Key T" hidden><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span id="testLbl">Test</span></button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="../../assets/js/icons.js"></script>
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="engine.js"></script>
+<script src="cars.js"></script>
+<script src="levels.js"></script>
+<script src="briefing.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
