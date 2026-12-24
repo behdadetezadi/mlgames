@@ -1,0 +1,9 @@
+Statlog (German Credit Data)
+Hans Hofmann (1994). UCI Machine Learning Repository. https://doi.org/10.24432/C5NC77
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Changes made for this project (games/line/real-loans.js): the raw file is not redistributed. For each of the 1,000 loans we keep
+the recorded outcome, an age group (25 or under, over 25) and a risk score, which is the out-of-fold prediction of a logistic
+regression trained on the other columns, without age, the combined sex-and-marital-status column or the foreign-worker column.
+The loans are split into two halves of 500, matched on outcome, age group and score. The 5 to 1 cost of the two mistakes is the
+cost matrix that comes with the data set.
